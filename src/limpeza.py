@@ -231,8 +231,17 @@ def adicionar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
     return tabela
 
 
+def colunas_de_marcacao(tabela: pd.DataFrame) -> list[str]:
+    return [c for c in tabela.columns if tabela[c].dtype == bool and c != "noroeste"]
+
+
+def marcacoes_por_ano(tabela: pd.DataFrame) -> pd.DataFrame:
+    marcacoes = tabela.groupby("ano")[colunas_de_marcacao(tabela)].sum()
+    return marcacoes[marcacoes.sum(axis=1) > 0]
+
+
 def contar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
-    marcacoes = [c for c in tabela.columns if tabela[c].dtype == bool and c != "noroeste"]
+    marcacoes = colunas_de_marcacao(tabela)
     return pd.DataFrame(
         {
             "estado": tabela[marcacoes].sum(),
@@ -367,6 +376,10 @@ def executar_verificacoes(
         log.info("Verificação %s: %d casos", nome, len(casos))
         if not casos.empty:
             log.info("\n%s", casos.head(10).to_string(index=False))
+    log.info(
+        "Variações de área acima do limite no recorte, por ano:\n%s",
+        resultados["variacao_area_recorte"].groupby("ano").size().to_string(),
+    )
     return resultados
 
 
@@ -399,6 +412,10 @@ def executar() -> pd.DataFrame:
     )
     log.info("Situação dos valores por variável:\n%s", contar_situacoes(tabela).to_string())
     log.info("Município-anos marcados:\n%s", contar_marcacoes(tabela).to_string())
+    log.info(
+        "Marcações no recorte, por ano:\n%s",
+        marcacoes_por_ano(tabela[tabela["noroeste"]]).to_string(),
+    )
     executar_verificacoes(tabela, pam, preparar_municipios(localidades))
     return tabela
 

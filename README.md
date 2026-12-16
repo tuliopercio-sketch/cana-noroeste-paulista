@@ -22,6 +22,31 @@ As perguntas detalhadas estão em [CLAUDE.md](CLAUDE.md).
 Os códigos usados estão em [src/config.py](src/config.py). As URLs e a data da
 coleta estão em [dados/brutos/LEIAME.md](dados/brutos/LEIAME.md).
 
+## Limitações dos dados
+
+Os números abaixo se referem aos 100 municípios do recorte, de 2001 a 2025
+(2.500 município-anos), e saem do log de `python -m src.limpeza`. Nenhum valor
+foi excluído ou corrigido: os casos estão marcados em colunas booleanas do
+arquivo tratado, descritas em [docs/dicionario_dados.md](docs/dicionario_dados.md).
+
+- **Rendimentos fora do padrão do município** (`alerta_rendimento`): 7
+  município-anos têm rendimento abaixo da metade ou acima do dobro da mediana
+  do próprio município. As análises de produtividade (perguntas 3 e 4) serão
+  feitas com e sem esses casos.
+- **Valores repetidos** (`repete_ano_anterior`): 427 município-anos repetem
+  exatamente a área colhida e a produção do ano anterior, o que sugere
+  estimativa repetida pelo informante. É uma limitação da fonte: nesses anos a
+  PAM não registra variação, inclusive eventuais quedas de produtividade.
+- **Zeros no meio da série** (`zero_intermitente`): 23 município-anos têm área
+  colhida zero entre anos com área positiva. Foram mantidos como zero, como o
+  IBGE informa.
+- **Variações grandes concentradas entre 2006 e 2009**: das 295 variações de
+  área colhida acima de 50% entre anos consecutivos, 139 têm como ano final
+  2006, 2007, 2008 ou 2009. No mesmo período estão 4 dos 7 alertas de
+  rendimento e 12 dos 23 zeros intermitentes. Fica registrado como
+  observação: só com a PAM não é possível dizer se a concentração reflete
+  mudança real na área ou na forma de estimar os dados.
+
 ## Como reproduzir
 
 Requer Python 3.11 ou superior. A partir da raiz do projeto:
