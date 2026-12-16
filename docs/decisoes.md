@@ -313,3 +313,18 @@ mesma lista de símbolos).
   tratado com alguma coluna `situacao_*` igual a `zero_arredondado`.
 - **Motivo:** os casos envolvem valores de no máximo alguns hectares, ficam
   fora do recorte e não mudam totais estaduais de forma perceptível.
+
+---
+
+## 012. Coleta não baixa de novo os dados existentes
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** `python -m src.coleta` e `python -m src.pipeline` não baixam
+  nada se todos os arquivos de `dados/brutos/` já existirem. Para baixar de
+  novo, use `--atualizar`. Se faltar algum arquivo, a coleta é refeita por
+  inteiro, para que os JSONs, os CSVs e o `LEIAME.md` venham da mesma data.
+- **Alternativas:** baixar sempre (comportamento anterior). Descartada: cada
+  execução do pipeline sobrescreveria os brutos versionados e a data da
+  coleta, e o IBGE pode revisar o ano anterior a cada divulgação. Os
+  resultados mudariam sem uma decisão explícita.

@@ -46,6 +46,7 @@ URL_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades"
 
 # Arquivos gravados pela coleta e lidos pela limpeza
 ARQUIVO_PAM_BRUTO = "pam_1612_cana_sp.csv"
+ARQUIVO_LOCALIDADES_JSON = "localidades_municipios_sp.json"
 ARQUIVO_LOCALIDADES_BRUTO = "localidades_municipios_sp.csv"
 ARQUIVO_TRATADO = "cana_municipios_sp.csv"
 

@@ -36,7 +36,9 @@ python -m src.pipeline          # coleta e limpeza
 
 A coleta grava em `dados/brutos/` as respostas das APIs, em JSON e em CSV.
 Esses arquivos já estão versionados, então a análise pode ser reproduzida mesmo
-que a API mude. Para refazer só a limpeza a partir deles, sem baixar de novo:
+que a API mude. Se eles já existem, o pipeline não baixa de novo; para
+atualizá-los, use `python -m src.pipeline --atualizar`. Para refazer só a
+limpeza:
 
 ```
 python -m src.limpeza

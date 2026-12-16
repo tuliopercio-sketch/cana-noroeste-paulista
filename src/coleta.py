@@ -1,8 +1,9 @@
 """Etapa 1: baixa os dados brutos e grava em dados/brutos/ sem alteração.
 
-Executar com: python -m src.coleta
+Executar com: python -m src.coleta [--atualizar]
 """
 
+import argparse
 import json
 import logging
 from dataclasses import dataclass
@@ -72,17 +73,33 @@ def sidra_para_dataframe(registros: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(linhas, dtype=str).rename(columns=cabecalho)
 
 
+def blocos_do_periodo() -> list[list[int]]:
+    return blocos_de_anos(config.ANO_INICIAL, config.ANO_FINAL, config.ANOS_POR_BLOCO)
+
+
+def nome_json_pam(anos: list[int]) -> str:
+    return f"pam_1612_cana_sp_{anos[0]}_{anos[-1]}.json"
+
+
+def arquivos_brutos(destino: Path) -> list[Path]:
+    nomes = [nome_json_pam(anos) for anos in blocos_do_periodo()] + [
+        config.ARQUIVO_PAM_BRUTO,
+        config.ARQUIVO_LOCALIDADES_JSON,
+        config.ARQUIVO_LOCALIDADES_BRUTO,
+        "LEIAME.md",
+    ]
+    return [destino / nome for nome in nomes]
+
+
 def coletar_pam(destino: Path) -> list[RegistroColeta]:
     registros_coleta = []
     partes = []
-    for anos in blocos_de_anos(
-        config.ANO_INICIAL, config.ANO_FINAL, config.ANOS_POR_BLOCO
-    ):
+    for anos in blocos_do_periodo():
         url = montar_url_pam(anos)
         conteudo = baixar(url)
         tabela = sidra_para_dataframe(ler_json(conteudo, url))
 
-        nome_json = f"pam_1612_cana_sp_{anos[0]}_{anos[-1]}.json"
+        nome_json = nome_json_pam(anos)
         (destino / nome_json).write_bytes(conteudo)
         log.info("PAM %s-%s: %d linhas | %s", anos[0], anos[-1], len(tabela), url)
 
@@ -103,7 +120,7 @@ def coletar_localidades(destino: Path) -> list[RegistroColeta]:
     conteudo = baixar(url)
     municipios = pd.json_normalize(ler_json(conteudo, url))
 
-    nome_json = "localidades_municipios_sp.json"
+    nome_json = config.ARQUIVO_LOCALIDADES_JSON
     (destino / nome_json).write_bytes(conteudo)
     municipios.to_csv(destino / config.ARQUIVO_LOCALIDADES_BRUTO, index=False, encoding="utf-8")
     log.info("Localidades: %d municípios | %s", len(municipios), url)
@@ -125,8 +142,20 @@ def escrever_leiame(destino: Path, registros: list[RegistroColeta], dia: date) -
     (destino / "LEIAME.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 
-def executar() -> None:
+def executar(atualizar: bool = False) -> None:
     destino = config.DIR_BRUTOS
+    # Sem --atualizar, os brutos versionados não são sobrescritos: a data da
+    # coleta e os valores só mudam por decisão explícita.
+    faltando = [c.name for c in arquivos_brutos(destino) if not c.exists()]
+    if not atualizar and not faltando:
+        log.info(
+            "Dados brutos já existem em %s; coleta ignorada (--atualizar baixa de novo)",
+            destino.relative_to(config.RAIZ),
+        )
+        return
+    if faltando and not atualizar:
+        log.info("Arquivos brutos ausentes, coleta completa: %s", faltando)
+
     destino.mkdir(parents=True, exist_ok=True)
     hoje = date.today()
     log.info("Início da coleta em %s", hoje.isoformat())
@@ -136,6 +165,15 @@ def executar() -> None:
     log.info("Coleta concluída: %d arquivos JSON gravados", len(registros))
 
 
+def ler_argumentos(descricao: str) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=descricao)
+    parser.add_argument(
+        "--atualizar", action="store_true",
+        help="baixa de novo mesmo que os arquivos brutos já existam",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    executar()
+    executar(atualizar=ler_argumentos("Baixa os dados brutos do IBGE.").atualizar)
