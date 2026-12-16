@@ -211,10 +211,23 @@ def marcar_repete_ano_anterior(tabela: pd.DataFrame) -> pd.Series:
     )
 
 
+def marcar_zero_intermitente(tabela: pd.DataFrame) -> pd.Series:
+    """Marca área zero entre anos com área positiva no mesmo município.
+
+    Espera a tabela ordenada por município e ano.
+    """
+    positiva = tabela["area_colhida_ha"] > 0
+    municipio = tabela["codigo_municipio"]
+    houve_antes = positiva.groupby(municipio).cummax()
+    havera_depois = positiva[::-1].groupby(municipio[::-1]).cummax()[::-1]
+    return (tabela["area_colhida_ha"] == 0) & houve_antes & havera_depois
+
+
 def adicionar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
     tabela = tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
     tabela["alerta_rendimento"] = marcar_alerta_rendimento(tabela)
     tabela["repete_ano_anterior"] = marcar_repete_ano_anterior(tabela)
+    tabela["zero_intermitente"] = marcar_zero_intermitente(tabela)
     return tabela
 
 

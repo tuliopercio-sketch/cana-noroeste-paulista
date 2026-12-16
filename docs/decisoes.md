@@ -273,3 +273,23 @@ mesma lista de símbolos).
   dois idênticos.
 - **Consequência para as análises:** um valor repetido esconde a variação do
   ano, inclusive quedas de produtividade (pergunta 4).
+
+---
+
+## 010. Marcação de zeros no meio da série (`zero_intermitente`)
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** a área zero no meio da série é mantida como zero, conforme o
+  IBGE informa. A coluna booleana `zero_intermitente` marca o município-ano
+  com área colhida zero que tem área positiva em algum ano anterior e em
+  algum ano posterior do mesmo município.
+- **Critério:** zeros no início da série (antes da primeira colheita) e no
+  fim (depois da última) não são marcados, porque podem ser entrada ou saída
+  real da cultura. Valores ausentes não contam como zero.
+- **Alternativas:** substituir o zero por ausente ou interpolar. Descartado:
+  a PAM informa zero absoluto (`-`), e não há outra fonte no projeto para
+  saber se houve colheita.
+- **Consequência para as análises:** somas regionais e séries por município
+  incluem esses zeros. Uma queda de área seguida de recuperação deve ser
+  conferida contra esta marcação antes de ser interpretada.

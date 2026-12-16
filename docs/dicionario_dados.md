@@ -35,6 +35,7 @@ como texto.
 | `noroeste` | booleano | | derivada | Verdadeiro para os municípios da região intermediária de São José do Rio Preto (decisão 001; recorte em `src/config.py`). |
 | `alerta_rendimento` | booleano | | derivada | Verdadeiro quando `rendimento_t_ha` é menor que 0,5 vez ou maior que 2 vezes a mediana do município na série (decisão 008). Marcação apenas; o valor não é alterado. |
 | `repete_ano_anterior` | booleano | | derivada | Verdadeiro quando área colhida (positiva) e produção são idênticas às do ano anterior no mesmo município (decisão 009). Marcação apenas. |
+| `zero_intermitente` | booleano | | derivada | Verdadeiro quando a área colhida é zero e o município tem área positiva em algum ano anterior e em algum ano posterior (decisão 010). Marcação apenas. |
 
 ### Valores das colunas `situacao_*`
 

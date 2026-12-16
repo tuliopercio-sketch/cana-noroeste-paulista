@@ -10,6 +10,7 @@ from src.limpeza import (
     converter_unidades,
     marcar_alerta_rendimento,
     marcar_repete_ano_anterior,
+    marcar_zero_intermitente,
     para_formato_largo,
     preparar_longo,
     verificar_rendimento,
@@ -177,6 +178,20 @@ def test_repete_ano_anterior_exige_ano_consecutivo_e_area_positiva():
     # 2002 repete 2001; 2003 muda a produção; 2005 repete zero; o outro município não conta.
     assert marcar_repete_ano_anterior(tabela).tolist() == [
         False, True, False, False, False, False, False,
+    ]
+
+
+def test_zero_intermitente_so_marca_zero_entre_anos_com_area():
+    tabela = pd.DataFrame(
+        {
+            "codigo_municipio": ["3500105"] * 6 + ["3500204"] * 2,
+            "ano": [2001, 2002, 2003, 2004, 2005, 2006, 2001, 2002],
+            # Zero no início e no fim da série não é intermitente; NaN não é zero.
+            "area_colhida_ha": [0.0, 100.0, 0.0, float("nan"), 50.0, 0.0, 100.0, 0.0],
+        }
+    )
+    assert marcar_zero_intermitente(tabela).tolist() == [
+        False, False, True, False, False, False, False, False,
     ]
 
 
