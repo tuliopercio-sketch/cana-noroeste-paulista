@@ -31,24 +31,33 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # Linux/macOS
 pip install -r requirements.txt
-python -m src.coleta
+python -m src.pipeline          # coleta e limpeza
 ```
 
 A coleta grava em `dados/brutos/` as respostas das APIs, em JSON e em CSV.
 Esses arquivos já estão versionados, então a análise pode ser reproduzida mesmo
-que a API mude.
+que a API mude. Para refazer só a limpeza a partir deles, sem baixar de novo:
+
+```
+python -m src.limpeza
+pytest
+```
+
+A limpeza grava `dados/tratados/cana_municipios_sp.csv`, descrito em
+[docs/dicionario_dados.md](docs/dicionario_dados.md).
 
 ## Estrutura
 
 ```
 dados/brutos/      respostas das APIs, como vieram
-dados/tratados/    dados limpos (etapa 2)
+dados/tratados/    dados limpos
 src/               código do pipeline
 notebooks/         inspeção e análise
-docs/              registro de decisões
+docs/              registro de decisões e dicionário de dados
+tests/             testes da limpeza
 ```
 
 ## Status
 
-Etapa 1 de 5: coleta concluída. A escolha do recorte regional está pendente
-(ver [docs/decisoes.md](docs/decisoes.md)).
+Etapa 2 de 5: limpeza concluída. Recorte regional: região intermediária de
+São José do Rio Preto (ver [docs/decisoes.md](docs/decisoes.md)).
