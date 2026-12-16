@@ -60,6 +60,7 @@ SIMBOLOS_IBGE = {
 # de um valor positivo, e não zero absoluto.
 SITUACAO_NUMERICO = "numerico"
 SITUACAO_ZERO_ARREDONDADO = "zero_arredondado"
+SITUACOES_AUSENTES = {sit for sit, valor in SIMBOLOS_IBGE.values() if np.isnan(valor)}
 
 
 def converter_simbolos(valores: pd.Series) -> pd.DataFrame:
@@ -171,8 +172,16 @@ def juntar_municipios(largo: pd.DataFrame, municipios: pd.DataFrame) -> pd.DataF
     return tabela[primeiras + [c for c in tabela.columns if c not in primeiras]]
 
 
+def anular_rendimento_sem_area(largo: pd.DataFrame) -> pd.DataFrame:
+    # Sem área colhida o rendimento é indefinido, não zero (decisão 007).
+    # situacao_rendimento continua "zero_absoluto" para rastrear o "-" original.
+    largo = largo.copy()
+    largo.loc[largo["area_colhida_ha"] == 0, "rendimento_t_ha"] = np.nan
+    return largo
+
+
 def tratar(pam: pd.DataFrame, localidades: pd.DataFrame) -> pd.DataFrame:
-    largo = para_formato_largo(preparar_longo(pam))
+    largo = anular_rendimento_sem_area(para_formato_largo(preparar_longo(pam)))
     tabela = juntar_municipios(largo, preparar_municipios(localidades))
     return tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
 
@@ -225,22 +234,24 @@ def verificar_anos_faltantes(
 ) -> pd.DataFrame:
     """Lista município-ano do recorte sem linha na PAM ou com alguma variável ausente.
 
-    Zero absoluto ("-") não conta como faltante: é a informação de que não
-    houve colheita.
+    Usa as colunas de situação, e não os NaN: zero absoluto ("-") é a
+    informação de que não houve colheita, e o rendimento sem área colhida é
+    NaN por decisão do projeto, não por falta de dado.
     """
     grade = municipios_recorte[["codigo_municipio", "municipio"]].merge(
         pd.DataFrame({"ano": list(anos)}), how="cross"
     )
-    valores = [c for c in tabela.columns if c.endswith(tuple(s for s, _ in UNIDADES.values()))]
+    situacoes = [c for c in tabela.columns if c.startswith("situacao_")]
     completa = grade.merge(
-        tabela[["codigo_municipio", "ano", *valores]], on=["codigo_municipio", "ano"],
+        tabela[["codigo_municipio", "ano", *situacoes]], on=["codigo_municipio", "ano"],
         how="left", indicator=True,
     )
-    completa["motivo"] = completa[valores].isna().apply(
+    ausente = completa[situacoes].isin(SITUACOES_AUSENTES)
+    completa["motivo"] = ausente.apply(
         lambda linha: "ausente: " + ", ".join(linha.index[linha]), axis=1
     )
     completa.loc[completa["_merge"] == "left_only", "motivo"] = "sem linha na PAM"
-    faltante = (completa["_merge"] == "left_only") | completa[valores].isna().any(axis=1)
+    faltante = (completa["_merge"] == "left_only") | ausente.any(axis=1)
     return completa.loc[faltante, IDENTIFICACAO + ["motivo"]]
 
 

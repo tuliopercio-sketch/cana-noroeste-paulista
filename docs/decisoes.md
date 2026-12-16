@@ -154,7 +154,8 @@ mesma lista de símbolos).
 - O rendimento com `-` vira 0 t/ha nos anos sem colheita. Uma média simples de
   `rendimento_t_ha` entre municípios ou anos é puxada para baixo por esses
   zeros; o rendimento de uma região deve ser calculado como soma da produção
-  dividida pela soma da área.
+  dividida pela soma da área. **Revisto na decisão 007:** o rendimento sem
+  área colhida passou a ser ausente.
 
 ---
 
@@ -213,3 +214,21 @@ mesma lista de símbolos).
   confundiriam com o `...` do IBGE nas contagens de dados ausentes.
 - **Motivo:** nenhum dos três está no recorte, e a ausência deles na PAM é
   apontada pela verificação `codigos_sem_par` a cada execução.
+
+---
+
+## 007. Rendimento sem área colhida
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** quando a área colhida é zero, `rendimento_t_ha` fica ausente
+  (NaN), mesmo que o IBGE informe `-`. A coluna `situacao_rendimento`
+  continua `zero_absoluto`, para que o símbolo original possa ser rastreado.
+- **Alternativas:** manter 0 t/ha, como na convenção literal do `-`
+  (decisão 003). Descartada: o rendimento é a razão entre produção e área
+  colhida, e sem área a razão é indefinida. Um zero entraria em médias e
+  medianas como produtividade nula.
+- **Consequência:** a verificação de anos faltantes passou a usar as colunas
+  `situacao_*` em vez dos NaN, para não confundir esses anos com dado ausente.
+  Nos dados de 2001 a 2025, todo `-` no rendimento ocorre em município-ano
+  com área colhida zero (contagens no log de `python -m src.limpeza`).

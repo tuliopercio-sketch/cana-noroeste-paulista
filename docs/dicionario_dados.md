@@ -22,7 +22,7 @@ como texto.
 | `ano` | inteiro | | PAM | Ano civil de referência da pesquisa. |
 | `area_colhida_ha` | decimal | hectares | PAM, variável 216 | Área efetivamente colhida no ano. 0 quando o IBGE informa `-` ou `0`; ausente quando informa `..`, `...` ou `x`. |
 | `producao_t` | decimal | toneladas | PAM, variável 214 | Quantidade produzida (colhida) no ano. Mesmo tratamento de símbolos. |
-| `rendimento_t_ha` | decimal | toneladas por hectare | PAM, variável 112 | Rendimento médio informado pelo IBGE, convertido de kg/ha. É 0 nos anos sem colheita (`-`): para médias de regiões ou períodos, use soma da produção dividida por soma da área. |
+| `rendimento_t_ha` | decimal | toneladas por hectare | PAM, variável 112 | Rendimento médio informado pelo IBGE, convertido de kg/ha. Ausente quando a área colhida é zero, porque a razão é indefinida (decisão 007); nesses casos `situacao_rendimento` mantém `zero_absoluto`. Para regiões ou períodos, use soma da produção dividida por soma da área. |
 | `valor_nominal_mil_reais` | decimal | mil reais correntes | PAM, variável 215 | Valor da produção em reais de cada ano, sem correção pela inflação. Não comparar entre anos sem deflacionar (decisão 005). |
 | `situacao_area_colhida` | texto | | derivada da PAM | Origem do valor de `area_colhida_ha`. Valores abaixo. |
 | `situacao_producao` | texto | | derivada da PAM | Origem do valor de `producao_t`. |

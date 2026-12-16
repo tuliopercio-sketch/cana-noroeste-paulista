@@ -5,6 +5,7 @@ import pytest
 
 from src import config
 from src.limpeza import (
+    anular_rendimento_sem_area,
     converter_simbolos,
     converter_unidades,
     para_formato_largo,
@@ -124,6 +125,22 @@ def test_formato_largo_tem_uma_linha_por_municipio_e_ano():
     assert (largo["situacao_valor_nominal"] == "zero_absoluto").all()
 
 
+def test_rendimento_sem_area_colhida_vira_nan_e_mantem_situacao():
+    linhas = [
+        ("3500105", "2001", AREA, "-"),
+        ("3500105", "2001", PRODUCAO, "-"),
+        ("3500105", "2001", RENDIMENTO, "-"),
+        ("3500105", "2001", VALOR, "-"),
+    ]
+    largo = anular_rendimento_sem_area(para_formato_largo(preparar_longo(pam_bruta(linhas))))
+    linha = largo.iloc[0]
+
+    assert math.isnan(linha["rendimento_t_ha"])
+    assert linha["situacao_rendimento"] == "zero_absoluto"
+    assert linha["area_colhida_ha"] == 0
+    assert linha["producao_t"] == 0
+
+
 def test_formato_largo_recusa_municipio_ano_variavel_repetido():
     linhas = [("3500105", "2001", AREA, "100"), ("3500105", "2001", AREA, "200")]
     with pytest.raises(ValueError):
@@ -142,7 +159,7 @@ def test_verificacao_de_rendimento_aponta_so_diferencas_acima_de_1_porcento():
             "area_colhida_ha": [100.0, 100.0, 3.0, 0.0],
             "producao_t": [8000.0, 8200.0, 250.0, 0.0],
             # 250 / 3 = 83,333...; 83,333 t/ha é o rendimento arredondado para kg/ha inteiro
-            "rendimento_t_ha": [80.0, 80.0, 83.333, 0.0],
+            "rendimento_t_ha": [80.0, 80.0, 83.333, float("nan")],
         }
     )
     resultado = verificar_rendimento(tabela)
