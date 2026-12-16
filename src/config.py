@@ -44,4 +44,14 @@ ANOS_POR_BLOCO = 5
 # IBGE: API de Localidades
 URL_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades"
 
+# Arquivos gravados pela coleta e lidos pela limpeza
+ARQUIVO_PAM_BRUTO = "pam_1612_cana_sp.csv"
+ARQUIVO_LOCALIDADES_BRUTO = "localidades_municipios_sp.csv"
+ARQUIVO_TRATADO = "cana_municipios_sp.csv"
+
+# Recorte do Noroeste Paulista (decisão 001 em docs/decisoes.md).
+# Para usar a mesorregião: RECORTE_COLUNA = "mesorregiao".
+RECORTE_COLUNA = "regiao_intermediaria"
+RECORTE_NOME = "São José do Rio Preto"
+
 TIMEOUT_SEGUNDOS = 120

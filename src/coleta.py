@@ -92,7 +92,7 @@ def coletar_pam(destino: Path) -> list[RegistroColeta]:
         partes.append(tabela)
 
     pam = pd.concat(partes, ignore_index=True)
-    nome_csv = "pam_1612_cana_sp.csv"
+    nome_csv = config.ARQUIVO_PAM_BRUTO
     pam.to_csv(destino / nome_csv, index=False, encoding="utf-8")
     log.info("PAM consolidada: %d linhas em %s", len(pam), nome_csv)
     return registros_coleta
@@ -105,7 +105,7 @@ def coletar_localidades(destino: Path) -> list[RegistroColeta]:
 
     nome_json = "localidades_municipios_sp.json"
     (destino / nome_json).write_bytes(conteudo)
-    municipios.to_csv(destino / "localidades_municipios_sp.csv", index=False, encoding="utf-8")
+    municipios.to_csv(destino / config.ARQUIVO_LOCALIDADES_BRUTO, index=False, encoding="utf-8")
     log.info("Localidades: %d municípios | %s", len(municipios), url)
     return [RegistroColeta("IBGE Localidades", url, nome_json, len(municipios))]
 
