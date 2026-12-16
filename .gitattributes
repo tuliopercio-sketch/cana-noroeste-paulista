@@ -1,0 +1,2 @@
+# Dados brutos ficam byte a byte como a API entregou, sem conversão de fim de linha.
+dados/brutos/** -text
