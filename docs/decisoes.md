@@ -8,7 +8,7 @@ Os números citados vêm de `notebooks/01_inspecao_brutos.py`.
 ## 001. Recorte regional de "Noroeste Paulista"
 
 - **Data:** 2026-12-16
-- **Status:** pendente, aguardando confirmação do autor
+- **Status:** decidido, confirmado pelo autor em 2026-12-16
 
 ### Contexto
 
@@ -85,7 +85,10 @@ ser repetidas com a mesorregião como verificação de sensibilidade.
 
 ### Decisão
 
-Pendente.
+Confirmada a **região intermediária de São José do Rio Preto** (100
+municípios). O recorte está em `src/config.py` (`RECORTE_COLUNA` e
+`RECORTE_NOME`) e define a coluna `noroeste` do arquivo tratado. O arquivo
+mantém também a coluna `mesorregiao`, para a verificação de sensibilidade.
 
 ---
 
@@ -101,3 +104,112 @@ Pendente.
   metadados da tabela 1612 em 2026-12-16. Com os anos fixos, a coleta
   reproduz o mesmo resultado depois que o IBGE publicar 2026. Ampliar o
   período passa a ser uma decisão registrada, não um efeito colateral.
+
+---
+
+## 003. Tratamento dos símbolos de dado ausente do IBGE
+
+- **Data:** 2026-12-16
+- **Status:** decidido
+
+### Fonte da convenção
+
+Seção "Convenções" das notas técnicas da PAM 2024 (v. 51):
+https://biblioteca.ibge.gov.br/visualizacao/periodicos/66/pam_2024_v51_br_notas_tecnicas.pdf
+(a página de ajuda do SIDRA não aceita acesso automatizado; o PDF traz a
+mesma lista de símbolos).
+
+| Símbolo | Significado segundo o IBGE | Valor tratado | `situacao_*` |
+|---|---|---|---|
+| `-` | zero não resultante de arredondamento | 0 | `zero_absoluto` |
+| `..` | não se aplica dado numérico | ausente | `nao_se_aplica` |
+| `...` | dado numérico não disponível | ausente | `nao_disponivel` |
+| `x` | omitido para evitar a individualização da informação | ausente | `omitido` |
+| `0` | zero resultante de arredondamento de um valor positivo | 0 | `zero_arredondado` |
+| número | valor informado | o número | `numerico` |
+
+### Decisão
+
+- Cada variável ganha uma coluna `situacao_<variavel>` com a origem do valor.
+  Assim é possível contar, depois da limpeza, quantos valores eram ausentes,
+  quantos eram zero absoluto e quantos eram zero por arredondamento.
+- Um símbolo que não esteja na tabela acima interrompe a limpeza com erro.
+- O `x` é aceito em maiúscula e minúscula: as notas usam minúscula, e tabelas
+  do SIDRA costumam mostrar maiúscula.
+
+### Alternativas
+
+- Converter tudo que não é número em ausente (`errors="coerce"`). Descartada:
+  o `-` é informação (não houve colheita) e trataria municípios sem cana
+  como lacunas.
+- Uma única coluna de "dado ausente" em vez de uma por variável. Descartada:
+  nos brutos, a contagem de `-` difere entre variáveis no mesmo município e
+  ano (ver `notebooks/01_inspecao_brutos.py`).
+
+### Consequências a observar
+
+- Nos dados de 2001 a 2025 só aparecem `-`, `...` e o zero numérico; não há
+  `..` nem `x`. As contagens por variável são registradas no log de
+  `python -m src.limpeza`.
+- O rendimento com `-` vira 0 t/ha nos anos sem colheita. Uma média simples de
+  `rendimento_t_ha` entre municípios ou anos é puxada para baixo por esses
+  zeros; o rendimento de uma região deve ser calculado como soma da produção
+  dividida pela soma da área.
+
+---
+
+## 004. Unidades das variáveis
+
+- **Data:** 2026-12-16
+- **Status:** decidido
+- **Decisão:** a unidade é lida da coluna "Unidade de Medida" da resposta do
+  SIDRA e convertida pela tabela `UNIDADES` de `src/limpeza.py`. O rendimento
+  chega em quilogramas por hectare e é dividido por 1000 para t/ha. Área (ha),
+  produção (t) e valor (mil reais) não mudam. A unidade vai no nome da coluna.
+- **Alternativas:** fixar o fator de conversão por código de variável.
+  Descartada: se o IBGE mudar a unidade de uma variável, a conversão erraria
+  em silêncio. Com a leitura da unidade, uma unidade não prevista, ou duas
+  unidades na mesma variável, interrompem a limpeza.
+- **Motivo:** t/ha é a unidade usual de produtividade da cana e deixa o
+  rendimento na mesma escala de produção (t) e área (ha). A conversão é feita
+  por divisão, e não por multiplicação por 0,001, porque a multiplicação gera
+  resíduos de ponto flutuante (75100 × 0,001 = 75,10000000000001).
+
+---
+
+## 005. Valor da produção em termos nominais
+
+- **Data:** 2026-12-16
+- **Status:** deflação pendente
+- **Decisão:** nesta etapa o valor da produção fica nominal, na coluna
+  `valor_nominal_mil_reais`. Ele não pode ser comparado entre anos antes da
+  correção pela inflação.
+- **Sugestão para a etapa de análise:** deflacionar pelo **IPCA** (IBGE),
+  levando todos os anos a reais do último ano da série.
+- **Alternativas:**
+  - IPCA: índice oficial de inflação ao consumidor. O resultado se lê como
+    poder de compra em reais de hoje, interpretação fácil de explicar.
+  - IGP-DI (FGV): 60% do índice vem dos preços ao produtor (IPA), que incluem
+    produtos agropecuários. É usado em séries de preços agrícolas, mas,
+    por conter preços do próprio setor, parte da variação de preço da cana
+    seria descontada junto com a inflação.
+- **Motivo da pendência:** a deflação exige uma nova fonte (série do índice)
+  e só é necessária quando o valor for comparado entre anos.
+
+---
+
+## 006. Municípios mantidos no arquivo tratado
+
+- **Data:** 2026-12-16
+- **Status:** decidido
+- **Decisão:** o arquivo tratado tem todos os municípios de SP presentes na
+  PAM, não só os do recorte, porque o estado é a base de comparação da
+  pergunta 3. A junção com as localidades parte da PAM: um código da PAM
+  sem par nas localidades ficaria no arquivo sem região. Os três municípios
+  das localidades que não aparecem na PAM (Diadema, Ilha Comprida e São
+  Caetano do Sul) não ganham linhas.
+- **Alternativas:** criar linhas vazias para esses três municípios.
+  Descartada: seriam 75 linhas com todos os valores ausentes, que se
+  confundiriam com o `...` do IBGE nas contagens de dados ausentes.
+- **Motivo:** nenhum dos três está no recorte, e a ausência deles na PAM é
+  apontada pela verificação `codigos_sem_par` a cada execução.
