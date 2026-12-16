@@ -8,6 +8,7 @@ from src.limpeza import (
     anular_rendimento_sem_area,
     converter_simbolos,
     converter_unidades,
+    marcar_alerta_rendimento,
     para_formato_largo,
     preparar_longo,
     verificar_rendimento,
@@ -145,6 +146,22 @@ def test_formato_largo_recusa_municipio_ano_variavel_repetido():
     linhas = [("3500105", "2001", AREA, "100"), ("3500105", "2001", AREA, "200")]
     with pytest.raises(ValueError):
         para_formato_largo(preparar_longo(pam_bruta(linhas)))
+
+
+# Marcações
+
+
+def test_alerta_rendimento_usa_a_mediana_do_proprio_municipio():
+    tabela = pd.DataFrame(
+        {
+            "codigo_municipio": ["3500105"] * 6 + ["3500204"] * 2,
+            # Mediana do primeiro município: 80. Limites: abaixo de 40 ou acima de 160.
+            "rendimento_t_ha": [80.0, 80.0, 80.0, 39.0, 161.0, float("nan"), 30.0, 30.0],
+        }
+    )
+    assert marcar_alerta_rendimento(tabela).tolist() == [
+        False, False, False, True, True, False, False, False,
+    ]
 
 
 # Verificação do rendimento

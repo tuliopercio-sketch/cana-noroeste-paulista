@@ -232,3 +232,24 @@ mesma lista de símbolos).
   `situacao_*` em vez dos NaN, para não confundir esses anos com dado ausente.
   Nos dados de 2001 a 2025, todo `-` no rendimento ocorre em município-ano
   com área colhida zero (contagens no log de `python -m src.limpeza`).
+
+---
+
+## 008. Marcação de rendimentos implausíveis (`alerta_rendimento`)
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** nenhum rendimento é excluído ou corrigido. A coluna booleana
+  `alerta_rendimento` marca o município-ano cujo rendimento é menor que 0,5
+  vez ou maior que 2 vezes a mediana do rendimento do próprio município na
+  série de 2001 a 2025. Os limites estão em `LIMITES_ALERTA_RENDIMENTO`, em
+  `src/limpeza.py`. A mediana ignora os anos sem área colhida (decisão 007).
+- **Alternativas:**
+  - Limites fixos (abaixo de 40 ou acima de 130 t/ha), usados apenas para
+    dimensionar o problema na primeira revisão. Descartados: a produtividade
+    normal varia entre municípios, e um limite fixo marca municípios
+    inteiros em vez de anos fora do padrão.
+  - Excluir ou substituir os casos. Descartado: não há como saber, só com a
+    PAM, se o erro está na área, na produção ou em nenhuma das duas.
+- **Uso nas análises:** as análises das perguntas 3 e 4 serão feitas com e
+  sem os casos marcados (análise de sensibilidade).

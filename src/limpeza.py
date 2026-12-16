@@ -180,10 +180,41 @@ def anular_rendimento_sem_area(largo: pd.DataFrame) -> pd.DataFrame:
     return largo
 
 
+# Marcações: colunas booleanas que apontam casos suspeitos sem alterar os valores.
+
+# Razão entre o rendimento do ano e a mediana do município na série (decisão 008)
+LIMITES_ALERTA_RENDIMENTO = (0.5, 2.0)
+
+
+def marcar_alerta_rendimento(tabela: pd.DataFrame) -> pd.Series:
+    # Critério relativo ao próprio município, e não um limite fixo em t/ha:
+    # a produtividade normal varia entre municípios.
+    mediana = tabela.groupby("codigo_municipio")["rendimento_t_ha"].transform("median")
+    razao = tabela["rendimento_t_ha"] / mediana
+    minimo, maximo = LIMITES_ALERTA_RENDIMENTO
+    return (razao < minimo) | (razao > maximo)
+
+
+def adicionar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
+    tabela = tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
+    tabela["alerta_rendimento"] = marcar_alerta_rendimento(tabela)
+    return tabela
+
+
+def contar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
+    marcacoes = [c for c in tabela.columns if tabela[c].dtype == bool and c != "noroeste"]
+    return pd.DataFrame(
+        {
+            "estado": tabela[marcacoes].sum(),
+            "recorte": tabela.loc[tabela["noroeste"], marcacoes].sum(),
+        }
+    )
+
+
 def tratar(pam: pd.DataFrame, localidades: pd.DataFrame) -> pd.DataFrame:
     largo = anular_rendimento_sem_area(para_formato_largo(preparar_longo(pam)))
     tabela = juntar_municipios(largo, preparar_municipios(localidades))
-    return tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
+    return adicionar_marcacoes(tabela)
 
 
 # Verificações de consistência: apontam casos para revisão e não alteram a tabela.
@@ -337,6 +368,7 @@ def executar() -> pd.DataFrame:
         destino.relative_to(config.RAIZ),
     )
     log.info("Situação dos valores por variável:\n%s", contar_situacoes(tabela).to_string())
+    log.info("Município-anos marcados:\n%s", contar_marcacoes(tabela).to_string())
     executar_verificacoes(tabela, pam, preparar_municipios(localidades))
     return tabela
 

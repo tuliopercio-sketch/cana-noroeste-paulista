@@ -33,6 +33,7 @@ como texto.
 | `regiao_imediata` | texto | | Localidades | Região geográfica imediata (divisão de 2017). |
 | `regiao_intermediaria` | texto | | Localidades | Região geográfica intermediária (divisão de 2017). |
 | `noroeste` | booleano | | derivada | Verdadeiro para os municípios da região intermediária de São José do Rio Preto (decisão 001; recorte em `src/config.py`). |
+| `alerta_rendimento` | booleano | | derivada | Verdadeiro quando `rendimento_t_ha` é menor que 0,5 vez ou maior que 2 vezes a mediana do município na série (decisão 008). Marcação apenas; o valor não é alterado. |
 
 ### Valores das colunas `situacao_*`
 
