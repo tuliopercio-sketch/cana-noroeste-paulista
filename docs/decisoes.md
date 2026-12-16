@@ -293,3 +293,23 @@ mesma lista de símbolos).
 - **Consequência para as análises:** somas regionais e séries por município
   incluem esses zeros. Uma queda de área seguida de recuperação deve ser
   conferida contra esta marcação antes de ser interpretada.
+
+---
+
+## 011. Inconsistências menores fora do recorte
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor: só documentar, sem corrigir nem marcar
+- **Casos:** nenhum está no recorte.
+  - Natividade da Serra, 2006: rendimento informado de 90 t/ha contra
+    86,4 t/ha calculado (432 t em 5 ha). Único caso da verificação
+    `rendimento_divergente` no log de `python -m src.limpeza`.
+  - Águas de São Pedro, 2010: área e produção com `-` (zero absoluto), mas
+    valor da produção com `0`, que pela convenção é um valor positivo
+    arredondado para zero.
+  - Igaratá (2002), Itapura (2004) e Tupi Paulista (2004): área e produção
+    com `0` (positivo arredondado), mas rendimento com `-` (zero absoluto).
+- **Como reencontrar:** os quatro últimos são os município-anos do arquivo
+  tratado com alguma coluna `situacao_*` igual a `zero_arredondado`.
+- **Motivo:** os casos envolvem valores de no máximo alguns hectares, ficam
+  fora do recorte e não mudam totais estaduais de forma perceptível.
