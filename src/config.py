@@ -1,0 +1,47 @@
+"""Caminhos e códigos das fontes usadas no projeto.
+
+Códigos do SIDRA conferidos em 2026-12-16 nos metadados da tabela 1612:
+https://servicodados.ibge.gov.br/api/v3/agregados/1612/metadados
+(a página desctabapi.aspx?c=1612 exige navegador por causa do Cloudflare;
+o endpoint acima publica os mesmos metadados em JSON).
+"""
+
+from pathlib import Path
+
+# Caminhos
+RAIZ = Path(__file__).resolve().parent.parent
+DIR_DADOS = RAIZ / "dados"
+DIR_BRUTOS = DIR_DADOS / "brutos"
+DIR_TRATADOS = DIR_DADOS / "tratados"
+
+# SIDRA: Produção Agrícola Municipal, lavouras temporárias
+URL_SIDRA = "https://apisidra.ibge.gov.br/values"
+TABELA_PAM = 1612
+
+CODIGO_UF_SP = 35
+NIVEL_MUNICIPIO = "n6"
+NIVEL_UF = "n3"
+
+VARIAVEIS_PAM = {
+    "area_colhida": 216,          # Hectares
+    "quantidade_produzida": 214,  # Toneladas
+    "rendimento_medio": 112,      # Quilogramas por Hectare
+    "valor_producao": 215,        # Mil Reais a partir de 1994
+}
+
+CLASSIFICACAO_PRODUTO = 81  # Produto das lavouras temporárias
+CATEGORIA_CANA = 2696       # Cana-de-açúcar (não confundir com 40470, cana para forragem)
+
+# Período fixo em vez de "last 25" na URL: a coleta fica reproduzível mesmo
+# depois que o IBGE publicar um ano novo. Último ano nos metadados: 2025.
+ANO_INICIAL = 2001
+ANO_FINAL = 2025
+
+# Blocos de anos mantêm cada consulta bem abaixo do limite de valores da API
+# (645 municípios x 4 variáveis x 5 anos = 12.900 valores por bloco).
+ANOS_POR_BLOCO = 5
+
+# IBGE: API de Localidades
+URL_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades"
+
+TIMEOUT_SEGUNDOS = 120
