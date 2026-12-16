@@ -177,6 +177,127 @@ def tratar(pam: pd.DataFrame, localidades: pd.DataFrame) -> pd.DataFrame:
     return tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
 
 
+# Verificações de consistência: apontam casos para revisão e não alteram a tabela.
+
+TOLERANCIA_RENDIMENTO = 0.01
+LIMITE_VARIACAO_AREA = 0.5
+IDENTIFICACAO = ["codigo_municipio", "municipio", "ano"]
+
+
+def contar_situacoes(tabela: pd.DataFrame) -> pd.DataFrame:
+    colunas = [c for c in tabela.columns if c.startswith("situacao_")]
+    contagem = tabela[colunas].apply(lambda coluna: coluna.value_counts()).fillna(0)
+    return contagem.astype(int).T.rename(index=lambda c: c.removeprefix("situacao_"))
+
+
+def verificar_rendimento(
+    tabela: pd.DataFrame, tolerancia: float = TOLERANCIA_RENDIMENTO
+) -> pd.DataFrame:
+    """Compara o rendimento informado com produção / área colhida.
+
+    O IBGE define o rendimento médio como essa razão; a diferença esperada
+    vem só do arredondamento do rendimento para kg/ha inteiro.
+    """
+    casos = tabela[tabela["area_colhida_ha"] > 0].copy()
+    casos["rendimento_calculado_t_ha"] = casos["producao_t"] / casos["area_colhida_ha"]
+    casos["diferenca_relativa"] = (
+        casos["rendimento_t_ha"] / casos["rendimento_calculado_t_ha"] - 1
+    )
+    fora = casos["diferenca_relativa"].abs() > tolerancia
+    colunas = IDENTIFICACAO + [
+        "area_colhida_ha", "producao_t", "rendimento_t_ha",
+        "rendimento_calculado_t_ha", "diferenca_relativa",
+    ]
+    return casos.loc[fora, colunas]
+
+
+def verificar_area_e_producao(tabela: pd.DataFrame) -> pd.DataFrame:
+    area, producao = tabela["area_colhida_ha"], tabela["producao_t"]
+    incoerente = ((area > 0) & (producao == 0)) | ((area == 0) & (producao > 0))
+    colunas = IDENTIFICACAO + [
+        "area_colhida_ha", "producao_t", "situacao_area_colhida", "situacao_producao",
+    ]
+    return tabela.loc[incoerente, colunas]
+
+
+def verificar_anos_faltantes(
+    tabela: pd.DataFrame, municipios_recorte: pd.DataFrame, anos: range
+) -> pd.DataFrame:
+    """Lista município-ano do recorte sem linha na PAM ou com alguma variável ausente.
+
+    Zero absoluto ("-") não conta como faltante: é a informação de que não
+    houve colheita.
+    """
+    grade = municipios_recorte[["codigo_municipio", "municipio"]].merge(
+        pd.DataFrame({"ano": list(anos)}), how="cross"
+    )
+    valores = [c for c in tabela.columns if c.endswith(tuple(s for s, _ in UNIDADES.values()))]
+    completa = grade.merge(
+        tabela[["codigo_municipio", "ano", *valores]], on=["codigo_municipio", "ano"],
+        how="left", indicator=True,
+    )
+    completa["motivo"] = completa[valores].isna().apply(
+        lambda linha: "ausente: " + ", ".join(linha.index[linha]), axis=1
+    )
+    completa.loc[completa["_merge"] == "left_only", "motivo"] = "sem linha na PAM"
+    faltante = (completa["_merge"] == "left_only") | completa[valores].isna().any(axis=1)
+    return completa.loc[faltante, IDENTIFICACAO + ["motivo"]]
+
+
+def verificar_codigos(codigos_pam: pd.Series, codigos_localidades: pd.Series) -> pd.DataFrame:
+    so_pam = sorted(set(codigos_pam) - set(codigos_localidades))
+    so_localidades = sorted(set(codigos_localidades) - set(codigos_pam))
+    return pd.DataFrame(
+        {
+            "codigo_municipio": so_pam + so_localidades,
+            "onde": ["só na PAM"] * len(so_pam) + ["só nas localidades"] * len(so_localidades),
+        }
+    )
+
+
+def verificar_variacao_area(
+    tabela: pd.DataFrame, limite: float = LIMITE_VARIACAO_AREA
+) -> pd.DataFrame:
+    """Lista variações da área colhida acima do limite entre anos consecutivos.
+
+    Saídas de zero para área positiva aparecem com variação infinita.
+    """
+    ordenada = tabela.sort_values(["codigo_municipio", "ano"])
+    anterior = ordenada.groupby("codigo_municipio")[["ano", "area_colhida_ha"]].shift()
+    ordenada = ordenada.assign(
+        area_anterior_ha=anterior["area_colhida_ha"],
+        variacao=ordenada["area_colhida_ha"] / anterior["area_colhida_ha"] - 1,
+    )
+    consecutivo = ordenada["ano"] - anterior["ano"] == 1
+    acima = consecutivo & (ordenada["variacao"].abs() > limite)
+    colunas = IDENTIFICACAO + ["area_anterior_ha", "area_colhida_ha", "variacao"]
+    return ordenada.loc[acima, colunas]
+
+
+def executar_verificacoes(
+    tabela: pd.DataFrame, pam: pd.DataFrame, municipios: pd.DataFrame
+) -> dict[str, pd.DataFrame]:
+    recorte = tabela[tabela["noroeste"]]
+    anos = range(config.ANO_INICIAL, config.ANO_FINAL + 1)
+    resultados = {
+        "rendimento_divergente": verificar_rendimento(tabela),
+        "area_e_producao_incoerentes": verificar_area_e_producao(tabela),
+        "anos_faltantes_recorte": verificar_anos_faltantes(
+            tabela, municipios[municipios["noroeste"]], anos
+        ),
+        "codigos_sem_par": verificar_codigos(
+            padronizar_codigo(pam[COL_MUNICIPIO]).drop_duplicates(),
+            municipios["codigo_municipio"],
+        ),
+        "variacao_area_recorte": verificar_variacao_area(recorte),
+    }
+    for nome, casos in resultados.items():
+        log.info("Verificação %s: %d casos", nome, len(casos))
+        if not casos.empty:
+            log.info("\n%s", casos.head(10).to_string(index=False))
+    return resultados
+
+
 def ler_brutos() -> tuple[pd.DataFrame, pd.DataFrame]:
     caminhos = [
         config.DIR_BRUTOS / config.ARQUIVO_PAM_BRUTO,
@@ -204,6 +325,8 @@ def executar() -> pd.DataFrame:
         tabela.loc[tabela["noroeste"], "codigo_municipio"].nunique(),
         destino.relative_to(config.RAIZ),
     )
+    log.info("Situação dos valores por variável:\n%s", contar_situacoes(tabela).to_string())
+    executar_verificacoes(tabela, pam, preparar_municipios(localidades))
     return tabela
 
 
