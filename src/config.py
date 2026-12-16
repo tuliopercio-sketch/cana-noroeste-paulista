@@ -49,6 +49,8 @@ ARQUIVO_PAM_BRUTO = "pam_1612_cana_sp.csv"
 ARQUIVO_LOCALIDADES_JSON = "localidades_municipios_sp.json"
 ARQUIVO_LOCALIDADES_BRUTO = "localidades_municipios_sp.csv"
 ARQUIVO_TRATADO = "cana_municipios_sp.csv"
+ARQUIVO_BANCO = "cana.sqlite"
+DIR_SQL = RAIZ / "sql"
 
 # Recorte do Noroeste Paulista (decisão 001 em docs/decisoes.md).
 # Para usar a mesorregião: RECORTE_COLUNA = "mesorregiao".
