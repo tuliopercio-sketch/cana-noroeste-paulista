@@ -56,22 +56,25 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # Linux/macOS
 pip install -r requirements.txt
-python -m src.pipeline          # coleta e limpeza
+python -m src.pipeline          # coleta, limpeza e banco
 ```
 
 A coleta grava em `dados/brutos/` as respostas das APIs, em JSON e em CSV.
 Esses arquivos já estão versionados, então a análise pode ser reproduzida mesmo
 que a API mude. Se eles já existem, o pipeline não baixa de novo; para
-atualizá-los, use `python -m src.pipeline --atualizar`. Para refazer só a
-limpeza:
+atualizá-los, use `python -m src.pipeline --atualizar`. Cada etapa também
+roda isolada:
 
 ```
-python -m src.limpeza
+python -m src.limpeza           # gera o CSV tratado a partir dos brutos
+python -m src.banco             # recria o banco SQLite a partir do CSV
 pytest
 ```
 
 A limpeza grava `dados/tratados/cana_municipios_sp.csv`, descrito em
-[docs/dicionario_dados.md](docs/dicionario_dados.md).
+[docs/dicionario_dados.md](docs/dicionario_dados.md). O banco
+`dados/tratados/cana.sqlite` não é versionado: é recriado a partir do CSV.
+As consultas de `sql/` rodam sobre ele, em qualquer cliente SQLite.
 
 ## Estrutura
 
@@ -79,6 +82,7 @@ A limpeza grava `dados/tratados/cana_municipios_sp.csv`, descrito em
 dados/brutos/      respostas das APIs, como vieram
 dados/tratados/    dados limpos
 src/               código do pipeline
+sql/               consultas, uma por pergunta
 notebooks/         inspeção e análise
 docs/              registro de decisões e dicionário de dados
 tests/             testes da limpeza
@@ -86,5 +90,5 @@ tests/             testes da limpeza
 
 ## Status
 
-Etapa 2 de 5: limpeza concluída. Recorte regional: região intermediária de
+Etapa 3 de 5: banco SQLite e consultas concluídos. Recorte regional: região intermediária de
 São José do Rio Preto (ver [docs/decisoes.md](docs/decisoes.md)).

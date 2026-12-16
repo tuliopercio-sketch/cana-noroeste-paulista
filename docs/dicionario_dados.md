@@ -49,3 +49,49 @@ Conforme as convenções das notas técnicas da PAM (decisão 003).
 | `nao_se_aplica` | `..` | não se aplica dado numérico | ausente |
 | `nao_disponivel` | `...` | dado numérico não disponível | ausente |
 | `omitido` | `x` | omitido para não identificar o informante | ausente |
+
+## `dados/tratados/cana.sqlite`
+
+Gerado por `python -m src.banco` a partir do CSV tratado, recriado do zero a
+cada execução e fora do controle de versão (decisão 013). Os valores são os
+mesmos do CSV; mudam só a organização em duas tabelas e os tipos.
+
+Tipos: as tabelas são `STRICT`, então o SQLite recusa valores de tipo
+diferente do declarado. Valores ausentes do CSV são `NULL`. As colunas
+booleanas do CSV (`noroeste` e as três marcações) são `INTEGER` com 0 ou 1.
+As colunas `situacao_*` só aceitam os valores listados na seção anterior.
+
+### Tabela `municipios`
+
+Uma linha por município presente na PAM.
+
+| Coluna | Tipo SQLite | Coluna no CSV |
+|---|---|---|
+| `cod_municipio` | TEXT, chave primária, 7 caracteres | `codigo_municipio` |
+| `nome` | TEXT | `municipio` |
+| `microrregiao` | TEXT | `microrregiao` |
+| `mesorregiao` | TEXT | `mesorregiao` |
+| `regiao_imediata` | TEXT | `regiao_imediata` |
+| `regiao_intermediaria` | TEXT | `regiao_intermediaria` |
+| `noroeste` | INTEGER (0 ou 1) | `noroeste` |
+
+### Tabela `producao`
+
+Uma linha por município e ano. Chave primária (`cod_municipio`, `ano`);
+`cod_municipio` é chave estrangeira para `municipios`; índice em `ano`.
+
+| Coluna | Tipo SQLite | Coluna no CSV |
+|---|---|---|
+| `cod_municipio` | TEXT | `codigo_municipio` |
+| `ano` | INTEGER | `ano` |
+| `area_colhida_ha` | REAL | `area_colhida_ha` |
+| `producao_t` | REAL | `producao_t` |
+| `rendimento_t_ha` | REAL | `rendimento_t_ha` |
+| `valor_nominal_mil_reais` | REAL | `valor_nominal_mil_reais` |
+| `situacao_area_colhida` | TEXT | `situacao_area_colhida` |
+| `situacao_producao` | TEXT | `situacao_producao` |
+| `situacao_rendimento` | TEXT | `situacao_rendimento` |
+| `situacao_valor_nominal` | TEXT | `situacao_valor_nominal` |
+| `alerta_rendimento` | INTEGER (0 ou 1) | `alerta_rendimento` |
+| `repete_ano_anterior` | INTEGER (0 ou 1) | `repete_ano_anterior` |
+| `zero_intermitente` | INTEGER (0 ou 1) | `zero_intermitente` |
