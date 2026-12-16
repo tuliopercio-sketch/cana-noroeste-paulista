@@ -253,3 +253,23 @@ mesma lista de símbolos).
     PAM, se o erro está na área, na produção ou em nenhuma das duas.
 - **Uso nas análises:** as análises das perguntas 3 e 4 serão feitas com e
   sem os casos marcados (análise de sensibilidade).
+
+---
+
+## 009. Marcação de valores repetidos (`repete_ano_anterior`)
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** a coluna booleana `repete_ano_anterior` marca o município-ano
+  cuja área colhida e cuja produção são idênticas às do ano imediatamente
+  anterior. Os valores não são alterados. O caso é tratado como limitação da
+  fonte (ver "Limitações dos dados" no README).
+- **Critério:** exige área colhida positiva. Dois anos seguidos com área zero
+  repetem a ausência de cana e não indicam estimativa repetida, por isso não
+  são marcados.
+- **Alternativas:** marcar só a área, ou só a produção. Descartado: repetir os
+  dois valores ao mesmo tempo é o sinal mais forte de que o informante
+  repetiu a estimativa do ano anterior, e mudanças reais raramente deixam os
+  dois idênticos.
+- **Consequência para as análises:** um valor repetido esconde a variação do
+  ano, inclusive quedas de produtividade (pergunta 4).

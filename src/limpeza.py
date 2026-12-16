@@ -195,9 +195,26 @@ def marcar_alerta_rendimento(tabela: pd.DataFrame) -> pd.Series:
     return (razao < minimo) | (razao > maximo)
 
 
+def marcar_repete_ano_anterior(tabela: pd.DataFrame) -> pd.Series:
+    """Marca área e produção idênticas às do ano imediatamente anterior.
+
+    Espera a tabela ordenada por município e ano. Anos seguidos com área zero
+    não são marcados: repetem a ausência de cana, não uma estimativa.
+    """
+    colunas = ["ano", "area_colhida_ha", "producao_t"]
+    anterior = tabela.groupby("codigo_municipio")[colunas].shift()
+    return (
+        (tabela["ano"] - anterior["ano"] == 1)
+        & (tabela["area_colhida_ha"] > 0)
+        & (tabela["area_colhida_ha"] == anterior["area_colhida_ha"])
+        & (tabela["producao_t"] == anterior["producao_t"])
+    )
+
+
 def adicionar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
     tabela = tabela.sort_values(["codigo_municipio", "ano"], ignore_index=True)
     tabela["alerta_rendimento"] = marcar_alerta_rendimento(tabela)
+    tabela["repete_ano_anterior"] = marcar_repete_ano_anterior(tabela)
     return tabela
 
 

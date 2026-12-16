@@ -9,6 +9,7 @@ from src.limpeza import (
     converter_simbolos,
     converter_unidades,
     marcar_alerta_rendimento,
+    marcar_repete_ano_anterior,
     para_formato_largo,
     preparar_longo,
     verificar_rendimento,
@@ -161,6 +162,21 @@ def test_alerta_rendimento_usa_a_mediana_do_proprio_municipio():
     )
     assert marcar_alerta_rendimento(tabela).tolist() == [
         False, False, False, True, True, False, False, False,
+    ]
+
+
+def test_repete_ano_anterior_exige_ano_consecutivo_e_area_positiva():
+    tabela = pd.DataFrame(
+        {
+            "codigo_municipio": ["3500105"] * 6 + ["3500204"],
+            "ano": [2001, 2002, 2003, 2004, 2005, 2007, 2001],
+            "area_colhida_ha": [100.0, 100.0, 100.0, 0.0, 0.0, 0.0, 100.0],
+            "producao_t": [8000.0, 8000.0, 8100.0, 0.0, 0.0, 0.0, 8000.0],
+        }
+    )
+    # 2002 repete 2001; 2003 muda a produção; 2005 repete zero; o outro município não conta.
+    assert marcar_repete_ano_anterior(tabela).tolist() == [
+        False, True, False, False, False, False, False,
     ]
 
 
