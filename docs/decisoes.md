@@ -328,3 +328,19 @@ mesma lista de símbolos).
   execução do pipeline sobrescreveria os brutos versionados e a data da
   coleta, e o IBGE pode revisar o ano anterior a cada divulgação. Os
   resultados mudariam sem uma decisão explícita.
+
+---
+
+## 013. Banco SQLite fora do controle de versão
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** `dados/tratados/cana.sqlite` está no `.gitignore`. O banco é
+  derivado do CSV tratado, que é versionado, e é recriado do zero a cada
+  execução de `python -m src.banco` (ou do pipeline).
+- **Alternativas:** versionar o `.sqlite`. Descartada: é um arquivo binário,
+  o Git não mostra diferenças entre versões, e cada recriação geraria uma
+  versão nova mesmo sem mudança nos dados. Ter duas cópias versionadas dos
+  mesmos dados abre espaço para que fiquem diferentes.
+- **Consequência:** quem clona o repositório precisa rodar
+  `python -m src.banco` antes de usar as consultas de `sql/`.
