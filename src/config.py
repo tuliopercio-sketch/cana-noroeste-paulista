@@ -44,6 +44,12 @@ ANOS_POR_BLOCO = 5
 # IBGE: API de Localidades
 URL_LOCALIDADES = "https://servicodados.ibge.gov.br/api/v1/localidades"
 
+# IBGE: API de Malhas, municípios de SP (decisão 017). "intermediaria" é a
+# qualidade média de traçado: suficiente para um mapa regional, com ~1 MB.
+URL_MALHAS = "https://servicodados.ibge.gov.br/api/v3/malhas"
+QUALIDADE_MALHA = "intermediaria"
+ARQUIVO_MALHA = "malha_municipios_sp.geojson"
+
 # Arquivos gravados pela coleta e lidos pela limpeza
 ARQUIVO_PAM_BRUTO = "pam_1612_cana_sp.csv"
 ARQUIVO_LOCALIDADES_JSON = "localidades_municipios_sp.json"

@@ -405,3 +405,24 @@ mesma lista de símbolos).
   - Outro corte de proporção (dois terços, por exemplo). A metade é o corte
     mais simples de explicar; o gráfico mostra a proporção de todos os anos,
     então outro corte pode ser lido diretamente.
+
+---
+
+## 017. Malha municipal pela API do IBGE em vez do geobr
+
+- **Data:** 2026-12-17
+- **Status:** decidido; aguardando ciência do autor, que pediu o geobr
+- **Decisão:** a malha municipal de SP para os mapas vem da API de Malhas do
+  IBGE (`src/malha.py`), na qualidade de traçado "intermediaria". A resposta
+  é gravada como veio em `dados/brutos/malha_municipios_sp.geojson` e só é
+  baixada de novo com `python -m src.malha --atualizar`.
+- **Motivo:** o geobr 2.1.1, versão atual, falha com o duckdb 2.x, do qual
+  depende (usa um método que o duckdb removeu). O duckdb 1.x não tem pacote
+  para Python 3.15, e o geobr 1.0.0 tem a mesma dependência. A API do IBGE
+  é a fonte oficial da malha que o geobr redistribui, e o projeto já usa o
+  mesmo serviço para as localidades.
+- **Alternativas:** fixar versões antigas do Python ou do duckdb só para o
+  mapa; corrigir o geobr localmente. Descartadas: mais frágeis que uma
+  requisição direta à fonte oficial.
+- **Verificação:** a malha tem 645 municípios, e todos os 100 do recorte têm
+  geometria.
