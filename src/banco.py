@@ -130,6 +130,10 @@ def criar_banco(tabela: pd.DataFrame, caminho: Path) -> None:
 
 
 def consultar(caminho_banco: Path, arquivo_sql: str) -> pd.DataFrame:
+    # Sem esta checagem, sqlite3.connect criaria um banco vazio e o erro
+    # apareceria como "no such table".
+    if not caminho_banco.exists():
+        raise FileNotFoundError(f"Banco não encontrado; rode python -m src.pipeline. Falta: {caminho_banco}")
     consulta = (config.DIR_SQL / arquivo_sql).read_text(encoding="utf-8")
     with closing(conectar(caminho_banco)) as conexao:
         return pd.read_sql_query(consulta, conexao)
