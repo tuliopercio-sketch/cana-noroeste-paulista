@@ -91,6 +91,22 @@ A malha municipal vem da API de Malhas do IBGE (`src/malha.py`), e não do
 pacote geobr: a versão atual do geobr (2.1.1) falha com o duckdb 2.x, do qual
 depende, e o duckdb 1.x não tem pacote para Python 3.15 (decisão 017).
 
+### Notebooks
+
+Há um notebook por pergunta do [CLAUDE.md](CLAUDE.md), de
+`notebooks/01_evolucao_regional.ipynb` a `notebooks/04_quedas_produtividade.ipynb`.
+Eles leem o banco pelas consultas de `sql/`, então rode o pipeline antes. Para
+executar um notebook e gravar as saídas, a partir da raiz:
+
+```
+jupyter execute --inplace notebooks/01_evolucao_regional.ipynb
+```
+
+Também é possível abri-los no Jupyter ou no VS Code, com o kernel do `.venv`.
+Cada execução regrava as figuras em `relatorios/figuras/`. O mapa usa a malha
+de `dados/brutos/malha_municipios_sp.geojson`, que já está versionada; para
+baixá-la de novo, use `python -m src.malha --atualizar`.
+
 ## Estrutura
 
 ```
@@ -98,12 +114,14 @@ dados/brutos/      respostas das APIs, como vieram
 dados/tratados/    dados limpos
 src/               código do pipeline
 sql/               consultas, uma por pergunta
-notebooks/         inspeção e análise
+notebooks/         inspeção dos brutos (00) e análise, um por pergunta (01 a 04)
+relatorios/figuras gráficos exportados pelos notebooks
 docs/              registro de decisões e dicionário de dados
 tests/             testes da limpeza
 ```
 
 ## Status
 
-Etapa 3 de 5: banco SQLite e consultas concluídos. Recorte regional: região intermediária de
-São José do Rio Preto (ver [docs/decisoes.md](docs/decisoes.md)).
+Etapa 4 de 5: notebooks de análise concluídos, em revisão. Recorte regional:
+região intermediária de São José do Rio Preto (ver
+[docs/decisoes.md](docs/decisoes.md)).
