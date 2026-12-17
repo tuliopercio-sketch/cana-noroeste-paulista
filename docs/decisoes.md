@@ -344,3 +344,22 @@ mesma lista de símbolos).
   mesmos dados abre espaço para que fiquem diferentes.
 - **Consequência:** quem clona o repositório precisa rodar
   `python -m src.banco` antes de usar as consultas de `sql/`.
+
+---
+
+## 014. Precisão do rendimento e limiar de relevância
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** diferenças de rendimento abaixo de 2 t/ha não são tratadas
+  como relevantes, e o rendimento é exibido com no máximo 1 casa decimal nas
+  consultas de `sql/`, nos gráficos e nos textos. Os valores do CSV e do
+  banco não são arredondados.
+- **Motivo:** a maior parte dos rendimentos municipais vem em números
+  inteiros de t/ha e boa parte das áreas em múltiplos de 100 ha (ver
+  "Limitações dos dados" no README), o que sugere valores estimados. Com essa
+  precisão, mais casas decimais e diferenças pequenas transmitiriam uma
+  exatidão que a fonte não tem.
+- **Alternativas:** testar a significância estatística das diferenças.
+  Descartada por ora: os erros da estimativa da PAM não são publicados por
+  município, então não há base para um intervalo de confiança.

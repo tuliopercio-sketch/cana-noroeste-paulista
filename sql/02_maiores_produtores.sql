@@ -23,7 +23,7 @@ SELECT
     r.ano,
     r.producao_t,
     r.area_colhida_ha,
-    r.rendimento_t_ha,
+    ROUND(r.rendimento_t_ha, 1)                             AS rendimento_t_ha,
     ROUND(100.0 * r.producao_t / t.producao_t, 1)           AS participacao_pct,
     ROUND(
         100.0 * SUM(r.producao_t) OVER (

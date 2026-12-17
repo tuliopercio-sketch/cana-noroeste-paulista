@@ -7,6 +7,8 @@
 --
 -- Com e sem alertas: as colunas *_sem_alerta excluem os município-anos com
 -- alerta_rendimento = 1 (decisão 008), nos dois grupos.
+-- Rendimentos com 1 casa decimal; diferenças abaixo de 2 t/ha não são
+-- tratadas como relevantes (decisão 014).
 WITH somas AS (
     SELECT
         p.ano,
@@ -35,11 +37,11 @@ rendimentos AS (
 )
 SELECT
     ano,
-    ROUND(regiao, 2)                    AS rendimento_regiao_t_ha,
-    ROUND(restante, 2)                  AS rendimento_restante_t_ha,
-    ROUND(regiao - restante, 2)         AS diferenca_t_ha,
-    ROUND(regiao_sa, 2)                 AS rendimento_regiao_sem_alerta_t_ha,
-    ROUND(restante_sa, 2)               AS rendimento_restante_sem_alerta_t_ha,
-    ROUND(regiao_sa - restante_sa, 2)   AS diferenca_sem_alerta_t_ha
+    ROUND(regiao, 1)                    AS rendimento_regiao_t_ha,
+    ROUND(restante, 1)                  AS rendimento_restante_t_ha,
+    ROUND(regiao - restante, 1)         AS diferenca_t_ha,
+    ROUND(regiao_sa, 1)                 AS rendimento_regiao_sem_alerta_t_ha,
+    ROUND(restante_sa, 1)               AS rendimento_restante_sem_alerta_t_ha,
+    ROUND(regiao_sa - restante_sa, 1)   AS diferenca_sem_alerta_t_ha
 FROM rendimentos
 ORDER BY ano;

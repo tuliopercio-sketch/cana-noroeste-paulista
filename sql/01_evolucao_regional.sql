@@ -9,17 +9,18 @@
 -- Com e sem alertas: rendimento_t_ha usa todos os município-anos;
 -- rendimento_sem_alerta_t_ha exclui os marcados com alerta_rendimento
 -- (decisão 008). Área e produção totais usam todos os município-anos.
+-- Rendimento com 1 casa decimal (decisão 014).
 SELECT
     p.ano,
     COUNT(*) FILTER (WHERE p.area_colhida_ha > 0)        AS municipios_com_area,
     SUM(p.area_colhida_ha)                               AS area_colhida_ha,
     SUM(p.producao_t)                                    AS producao_t,
-    ROUND(SUM(p.producao_t) / SUM(p.area_colhida_ha), 2) AS rendimento_t_ha,
+    ROUND(SUM(p.producao_t) / SUM(p.area_colhida_ha), 1) AS rendimento_t_ha,
     SUM(p.alerta_rendimento)                             AS casos_alerta,
     ROUND(
         SUM(p.producao_t) FILTER (WHERE p.alerta_rendimento = 0)
         / SUM(p.area_colhida_ha) FILTER (WHERE p.alerta_rendimento = 0),
-        2
+        1
     )                                                    AS rendimento_sem_alerta_t_ha
 FROM producao AS p
 JOIN municipios AS m USING (cod_municipio)
