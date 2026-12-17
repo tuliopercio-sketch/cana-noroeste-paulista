@@ -11,6 +11,7 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
@@ -35,10 +36,12 @@ CORES = {
     "grade": "#e7e7e7",
     "eixo": "#c2c2c2",
     "fundo_neutro": "#efefef",
+    "sem_dado": "#c9c9c9",
 }
 
-# Rampa sequencial de um só tom (azul, claro para escuro), para mapas.
-RAMPA_AZUL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+# Rampa sequencial de um só tom (azul, claro para escuro) em cinco degraus
+# igualmente espaçados, para mapas de classes.
+RAMPA_AZUL = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 
 FONTE_PAM = "Fonte: IBGE/PAM, tabela 1612. Elaboração própria."
 TAMANHO = (8.0, 4.6)
@@ -92,6 +95,16 @@ def formatar_numero(valor: float, casas: int = 0) -> str:
     """Formata no padrão brasileiro: 1.234,5."""
     texto = f"{valor:,.{casas}f}"
     return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def formatar_tabela(tabela: pd.DataFrame, casas: dict[str, int]) -> pd.DataFrame:
+    """Cópia da tabela com os números no padrão brasileiro, só para exibição."""
+    exibida = tabela.copy()
+    for coluna, n in casas.items():
+        exibida[coluna] = exibida[coluna].map(
+            lambda valor: "" if pd.isna(valor) else formatar_numero(valor, n)
+        )
+    return exibida
 
 
 def eixo_brasileiro(ax: Axes, eixo: str = "y", casas: int = 0) -> None:
