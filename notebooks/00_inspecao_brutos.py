@@ -5,7 +5,7 @@
 # Nada aqui altera os arquivos de `dados/brutos/`. Os números citados em
 # `docs/decisoes.md` saem deste script.
 #
-# Executar com: python notebooks/01_inspecao_brutos.py (a partir da raiz)
+# Executar com: python notebooks/00_inspecao_brutos.py (a partir da raiz)
 
 # %%
 import sys

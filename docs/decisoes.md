@@ -1,7 +1,7 @@
 # Registro de decisões
 
 Cada entrada traz data, o que foi decidido, alternativas consideradas e motivo.
-Os números citados vêm de `notebooks/01_inspecao_brutos.py`.
+Os números citados vêm de `notebooks/00_inspecao_brutos.py`.
 
 ---
 
@@ -144,7 +144,7 @@ mesma lista de símbolos).
   como lacunas.
 - Uma única coluna de "dado ausente" em vez de uma por variável. Descartada:
   nos brutos, a contagem de `-` difere entre variáveis no mesmo município e
-  ano (ver `notebooks/01_inspecao_brutos.py`).
+  ano (ver `notebooks/00_inspecao_brutos.py`).
 
 ### Consequências a observar
 
