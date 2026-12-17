@@ -3,45 +3,52 @@
 --
 -- Rendimento por ano da região (noroeste = 1) e do restante do estado
 -- (noroeste = 0), cada um como soma da produção dividida pela soma da área
--- colhida. Município-anos sem dado (NULL, símbolo "..." do IBGE) ficam fora.
+-- colhida, e a diferença região menos restante. Município-anos sem dado
+-- (NULL, símbolo "..." do IBGE) ficam fora.
 --
--- Com e sem alertas: as colunas *_sem_alerta excluem os município-anos com
--- alerta_rendimento = 1 (decisão 008), nos dois grupos.
--- Rendimentos com 1 casa decimal; diferenças abaixo de 2 t/ha não são
--- tratadas como relevantes (decisão 014).
-WITH somas AS (
+-- Robustez da diferença, uma linha por versão e ano:
+--   todos          todos os município-anos
+--   sem_alerta     sem os marcados com alerta_rendimento (decisão 008)
+--   sem_repeticao  sem os marcados com repete_ano_anterior (decisão 009)
+-- A exclusão vale para os dois grupos. Rendimentos e diferença com 1 casa
+-- decimal; diferenças abaixo de 2 t/ha não são tratadas como relevantes
+-- (decisão 014).
+WITH base AS (
     SELECT
         p.ano,
-        SUM(p.producao_t)      FILTER (WHERE m.noroeste = 1) AS producao_regiao,
-        SUM(p.area_colhida_ha) FILTER (WHERE m.noroeste = 1) AS area_regiao,
-        SUM(p.producao_t)      FILTER (WHERE m.noroeste = 0) AS producao_restante,
-        SUM(p.area_colhida_ha) FILTER (WHERE m.noroeste = 0) AS area_restante,
-        SUM(p.producao_t)      FILTER (WHERE m.noroeste = 1 AND p.alerta_rendimento = 0) AS producao_regiao_sa,
-        SUM(p.area_colhida_ha) FILTER (WHERE m.noroeste = 1 AND p.alerta_rendimento = 0) AS area_regiao_sa,
-        SUM(p.producao_t)      FILTER (WHERE m.noroeste = 0 AND p.alerta_rendimento = 0) AS producao_restante_sa,
-        SUM(p.area_colhida_ha) FILTER (WHERE m.noroeste = 0 AND p.alerta_rendimento = 0) AS area_restante_sa
+        m.noroeste,
+        p.producao_t,
+        p.area_colhida_ha,
+        p.alerta_rendimento,
+        p.repete_ano_anterior
     FROM producao AS p
     JOIN municipios AS m USING (cod_municipio)
     WHERE p.area_colhida_ha IS NOT NULL
       AND p.producao_t IS NOT NULL
-    GROUP BY p.ano
+),
+versoes AS (
+    SELECT 'todos' AS versao, * FROM base
+    UNION ALL
+    SELECT 'sem_alerta', * FROM base WHERE alerta_rendimento = 0
+    UNION ALL
+    SELECT 'sem_repeticao', * FROM base WHERE repete_ano_anterior = 0
 ),
 rendimentos AS (
     SELECT
+        versao,
         ano,
-        producao_regiao / area_regiao             AS regiao,
-        producao_restante / area_restante         AS restante,
-        producao_regiao_sa / area_regiao_sa       AS regiao_sa,
-        producao_restante_sa / area_restante_sa   AS restante_sa
-    FROM somas
+        SUM(producao_t) FILTER (WHERE noroeste = 1)
+            / SUM(area_colhida_ha) FILTER (WHERE noroeste = 1) AS regiao,
+        SUM(producao_t) FILTER (WHERE noroeste = 0)
+            / SUM(area_colhida_ha) FILTER (WHERE noroeste = 0) AS restante
+    FROM versoes
+    GROUP BY versao, ano
 )
 SELECT
+    versao,
     ano,
-    ROUND(regiao, 1)                    AS rendimento_regiao_t_ha,
-    ROUND(restante, 1)                  AS rendimento_restante_t_ha,
-    ROUND(regiao - restante, 1)         AS diferenca_t_ha,
-    ROUND(regiao_sa, 1)                 AS rendimento_regiao_sem_alerta_t_ha,
-    ROUND(restante_sa, 1)               AS rendimento_restante_sem_alerta_t_ha,
-    ROUND(regiao_sa - restante_sa, 1)   AS diferenca_sem_alerta_t_ha
+    ROUND(regiao, 1)            AS rendimento_regiao_t_ha,
+    ROUND(restante, 1)          AS rendimento_restante_t_ha,
+    ROUND(regiao - restante, 1) AS diferenca_t_ha
 FROM rendimentos
-ORDER BY ano;
+ORDER BY versao, ano;
