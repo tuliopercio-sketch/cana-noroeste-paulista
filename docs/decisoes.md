@@ -415,7 +415,7 @@ mesma lista de símbolos).
 ## 017. Malha municipal pela API do IBGE em vez do geobr
 
 - **Data:** 2026-12-17
-- **Status:** decidido; aguardando ciência do autor, que pediu o geobr
+- **Status:** decidido, aceito pelo autor em 2026-12-17
 - **Decisão:** a malha municipal de SP para os mapas vem da API de Malhas do
   IBGE (`src/malha.py`), na qualidade de traçado "intermediaria". A resposta
   é gravada como veio em `dados/brutos/malha_municipios_sp.geojson` e só é

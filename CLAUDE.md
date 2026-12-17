@@ -21,7 +21,7 @@ pergunta nova registrada aqui. Não produza gráficos sem pergunta.
 
 - IBGE / SIDRA, tabela 1612 (Produção Agrícola Municipal, lavouras temporárias)
 - IBGE, API de Localidades (municípios e divisões regionais)
-- IBGE / geobr (malha municipal), apenas na etapa de mapas
+- IBGE, API de Malhas (malha municipal), apenas na etapa de mapas
 
 Códigos de tabela, variáveis e classificações ficam em `src/config.py`,
 nunca espalhados pelo código. Antes de usar um código, confirme-o nos
