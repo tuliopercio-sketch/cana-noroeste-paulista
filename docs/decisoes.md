@@ -380,3 +380,28 @@ mesma lista de símbolos).
 - **Motivo do corte de 1.000 ha:** sobre bases pequenas a variação
   percentual chega a dezenas de milhares por cento e não ajuda a comparar
   municípios.
+
+---
+
+## 016. Critério de queda generalizada de produtividade
+
+- **Data:** 2026-12-16
+- **Status:** proposta, aguardando confirmação do autor
+- **Proposta:** um município está em queda num ano quando seu rendimento cai
+  mais de 2 t/ha em relação ao ano anterior (limiar da decisão 014). A queda
+  é generalizada quando atinge mais da metade dos municípios do recorte com
+  área colhida e rendimento nos dois anos (`sql/05_quedas_produtividade.sql`).
+- **Sensibilidade:** a consulta também calcula a proporção sem os pares com
+  `alerta_rendimento` em algum dos dois anos ou com `repete_ano_anterior` no
+  ano corrente. Um valor repetido tem variação zero por construção e dilui
+  as quedas.
+- **Alternativas:**
+  - Usar só a variação do rendimento regional. Descartada como critério
+    único: uma queda forte em poucos municípios grandes pareceria
+    generalizada.
+  - Queda relativa (por exemplo, mais de 5%) em vez de 2 t/ha. Com
+    rendimentos em torno de 80 t/ha, 2 t/ha equivale a cerca de 2,5%; o
+    limiar absoluto foi mantido para seguir a decisão 014.
+  - Outro corte de proporção (dois terços, por exemplo). A metade é o corte
+    mais simples de explicar; o gráfico mostra a proporção de todos os anos,
+    então outro corte pode ser lido diretamente.
