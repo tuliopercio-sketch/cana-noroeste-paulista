@@ -1,61 +1,52 @@
 -- Pergunta 2 do CLAUDE.md: quais municípios mais cresceram ou encolheram?
 --
--- Variação da área colhida de cada município da região (noroeste = 1)
--- entre o primeiro e o último ano da série. Lista até 10 maiores aumentos
--- (variação positiva) e até 10 maiores quedas (variação negativa), ordenados
--- pela variação em hectares; um grupo pode ter menos de 10 municípios. A
--- variação percentual é só informativa: fica indefinida (NULL) quando a área
--- do primeiro ano é zero.
+-- Variação da área colhida de cada município da região (noroeste = 1) entre
+-- a média dos três primeiros anos da série (2001-2003) e a média dos três
+-- últimos (2023-2025). Médias trienais em vez de dois anos isolados reduzem
+-- o peso de um valor atípico num dos extremos (decisão 015).
 --
--- A comparação usa dois anos isolados; um valor atípico em um dos extremos
--- muda o resultado. As colunas de marcação indicam se algum dos dois anos
--- foi marcado (decisões 008, 009 e 010).
+-- Devolve todos os municípios do recorte, do maior aumento para a maior
+-- queda. A variação absoluta (ha) vale para todos; a percentual só aparece
+-- para municípios com média inicial de pelo menos 1.000 ha, porque sobre
+-- bases pequenas ela produz percentuais enormes e pouco informativos.
+-- Municípios sem os três anos de dado em alguma das janelas ficam fora.
 --
--- Com e sem alertas: o alerta_rendimento trata do rendimento, e a área não
--- muda ao excluir o caso, por isso a marcação aparece como coluna em vez de
--- uma segunda versão.
+-- As colunas anos_com_* contam quantos dos seis anos das duas janelas têm
+-- cada marcação (decisões 008, 009 e 010). O alerta_rendimento trata do
+-- rendimento e não muda a área, por isso aparece como coluna em vez de uma
+-- segunda versão da consulta.
 WITH extremos AS (
     SELECT MIN(ano) AS primeiro, MAX(ano) AS ultimo FROM producao
 ),
-comparacao AS (
+janelas AS (
     SELECT
-        m.nome                                          AS municipio,
-        ini.area_colhida_ha                             AS area_primeiro_ano_ha,
-        fim.area_colhida_ha                             AS area_ultimo_ano_ha,
-        fim.area_colhida_ha - ini.area_colhida_ha       AS variacao_ha,
-        CASE WHEN ini.area_colhida_ha > 0
-             THEN ROUND(100.0 * (fim.area_colhida_ha / ini.area_colhida_ha - 1), 1)
-        END                                             AS variacao_pct,
-        MAX(ini.alerta_rendimento, fim.alerta_rendimento)     AS alerta_rendimento,
-        MAX(ini.repete_ano_anterior, fim.repete_ano_anterior) AS repete_ano_anterior,
-        MAX(ini.zero_intermitente, fim.zero_intermitente)     AS zero_intermitente
-    FROM municipios AS m
+        p.cod_municipio,
+        AVG(p.area_colhida_ha)   FILTER (WHERE p.ano BETWEEN e.primeiro AND e.primeiro + 2) AS media_inicial,
+        COUNT(p.area_colhida_ha) FILTER (WHERE p.ano BETWEEN e.primeiro AND e.primeiro + 2) AS anos_inicial,
+        AVG(p.area_colhida_ha)   FILTER (WHERE p.ano BETWEEN e.ultimo - 2 AND e.ultimo)     AS media_final,
+        COUNT(p.area_colhida_ha) FILTER (WHERE p.ano BETWEEN e.ultimo - 2 AND e.ultimo)     AS anos_final,
+        SUM(p.alerta_rendimento)   FILTER (WHERE p.ano <= e.primeiro + 2 OR p.ano >= e.ultimo - 2) AS anos_com_alerta,
+        SUM(p.repete_ano_anterior) FILTER (WHERE p.ano <= e.primeiro + 2 OR p.ano >= e.ultimo - 2) AS anos_com_repeticao,
+        SUM(p.zero_intermitente)   FILTER (WHERE p.ano <= e.primeiro + 2 OR p.ano >= e.ultimo - 2) AS anos_com_zero_intermitente
+    FROM producao AS p
     CROSS JOIN extremos AS e
-    JOIN producao AS ini ON ini.cod_municipio = m.cod_municipio AND ini.ano = e.primeiro
-    JOIN producao AS fim ON fim.cod_municipio = m.cod_municipio AND fim.ano = e.ultimo
-    WHERE m.noroeste = 1
-      AND ini.area_colhida_ha IS NOT NULL
-      AND fim.area_colhida_ha IS NOT NULL
-),
-ordenada AS (
-    SELECT
-        *,
-        ROW_NUMBER() OVER (ORDER BY variacao_ha DESC) AS posicao_aumento,
-        ROW_NUMBER() OVER (ORDER BY variacao_ha ASC)  AS posicao_queda
-    FROM comparacao
+    GROUP BY p.cod_municipio
 )
 SELECT
-    CASE WHEN posicao_aumento <= 10 THEN 'maiores aumentos' ELSE 'maiores quedas' END AS grupo,
-    CASE WHEN posicao_aumento <= 10 THEN posicao_aumento ELSE posicao_queda END       AS posicao,
-    municipio,
-    area_primeiro_ano_ha,
-    area_ultimo_ano_ha,
-    variacao_ha,
-    variacao_pct,
-    alerta_rendimento,
-    repete_ano_anterior,
-    zero_intermitente
-FROM ordenada
-WHERE (posicao_aumento <= 10 AND variacao_ha > 0)
-   OR (posicao_queda <= 10 AND variacao_ha < 0)
-ORDER BY grupo, posicao;
+    j.cod_municipio,
+    m.nome                                      AS municipio,
+    ROUND(j.media_inicial)                      AS area_media_2001_2003_ha,
+    ROUND(j.media_final)                        AS area_media_2023_2025_ha,
+    ROUND(j.media_final - j.media_inicial)      AS variacao_ha,
+    CASE WHEN j.media_inicial >= 1000
+         THEN ROUND(100.0 * (j.media_final / j.media_inicial - 1), 1)
+    END                                         AS variacao_pct,
+    j.anos_com_alerta,
+    j.anos_com_repeticao,
+    j.anos_com_zero_intermitente
+FROM janelas AS j
+JOIN municipios AS m USING (cod_municipio)
+WHERE m.noroeste = 1
+  AND j.anos_inicial = 3
+  AND j.anos_final = 3
+ORDER BY j.media_final - j.media_inicial DESC;

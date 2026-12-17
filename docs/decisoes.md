@@ -363,3 +363,20 @@ mesma lista de símbolos).
 - **Alternativas:** testar a significância estatística das diferenças.
   Descartada por ora: os erros da estimativa da PAM não são publicados por
   município, então não há base para um intervalo de confiança.
+
+---
+
+## 015. Crescimento da área por médias trienais
+
+- **Data:** 2026-12-16
+- **Status:** decidido pelo autor
+- **Decisão:** a variação da área colhida de cada município compara a média
+  de 2001-2003 com a média de 2023-2025 (`sql/03_crescimento.sql`). A
+  variação absoluta (ha) é calculada para todos os municípios; a percentual,
+  só para os de média inicial igual ou maior que 1.000 ha.
+- **Alternativas:** comparar 2001 com 2025. Descartada: a primeira versão da
+  consulta mostrou municípios com bases de 80 e 100 ha em 2001, e um valor
+  atípico ou repetido num único ano mudava a posição no ranking.
+- **Motivo do corte de 1.000 ha:** sobre bases pequenas a variação
+  percentual chega a dezenas de milhares por cento e não ajuda a comparar
+  municípios.
