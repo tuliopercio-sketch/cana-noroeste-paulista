@@ -46,8 +46,9 @@ arquivo tratado, descritas em [docs/dicionario_dados.md](docs/dicionario_dados.m
   limita a precisão das comparações de rendimento: diferenças abaixo de
   2 t/ha não são tratadas como relevantes (decisão 014). O ano de 2005 foge
   do padrão: só 1 dos 73 municípios com área tem rendimento inteiro e 3 têm
-  área múltipla de 100 ha. Fica registrado como observação, sem causa
-  atribuída.
+  área múltipla de 100 ha. As notas técnicas das publicações da PAM de 2005
+  e 2006 não registram mudança de método nem revisão que explique a
+  diferença; fica registrado como observação, sem causa atribuída.
 - **Variações grandes concentradas entre 2006 e 2009**: das 295 variações de
   área colhida acima de 50% entre anos consecutivos, 139 têm como ano final
   2006, 2007, 2008 ou 2009. No mesmo período estão 4 dos 7 alertas de
