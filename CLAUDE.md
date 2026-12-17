@@ -33,6 +33,7 @@ metadados da API: https://apisidra.ibge.gov.br/desctabapi.aspx?c=1612
 dados/brutos/      resposta das APIs, salva como veio. Nunca editar.
 dados/tratados/    saída da limpeza (CSV e SQLite)
 src/               código do pipeline, um módulo por etapa
+sql/               consultas ao SQLite, um arquivo por pergunta
 notebooks/         exploração e análise; importam de src/, não reimplementam
 relatorios/figuras gráficos finais exportados
 docs/              dicionário de dados e registro de decisões
