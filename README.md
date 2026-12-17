@@ -18,6 +18,7 @@ As perguntas detalhadas estão em [CLAUDE.md](CLAUDE.md).
   cana-de-açúcar nos municípios de SP.
 - IBGE, API de Localidades, com municípios de SP e suas divisões regionais
   (micro e mesorregião, regiões imediata e intermediária).
+- IBGE, API de Malhas, com a malha municipal de SP, usada só no mapa.
 
 Os códigos usados estão em [src/config.py](src/config.py). As URLs e a data da
 coleta estão em [dados/brutos/LEIAME.md](dados/brutos/LEIAME.md).
@@ -58,7 +59,8 @@ arquivo tratado, descritas em [docs/dicionario_dados.md](docs/dicionario_dados.m
 
 ## Como reproduzir
 
-Requer Python 3.11 ou superior. A partir da raiz do projeto:
+Requer Python 3.11 ou superior; testado com Python 3.15.2 no Windows. A partir
+da raiz do projeto:
 
 ```
 python -m venv .venv
@@ -84,6 +86,10 @@ A limpeza grava `dados/tratados/cana_municipios_sp.csv`, descrito em
 [docs/dicionario_dados.md](docs/dicionario_dados.md). O banco
 `dados/tratados/cana.sqlite` não é versionado: é recriado a partir do CSV.
 As consultas de `sql/` rodam sobre ele, em qualquer cliente SQLite.
+
+A malha municipal vem da API de Malhas do IBGE (`src/malha.py`), e não do
+pacote geobr: a versão atual do geobr (2.1.1) falha com o duckdb 2.x, do qual
+depende, e o duckdb 1.x não tem pacote para Python 3.15 (decisão 017).
 
 ## Estrutura
 
