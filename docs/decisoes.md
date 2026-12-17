@@ -386,7 +386,11 @@ mesma lista de símbolos).
 ## 016. Critério de queda generalizada de produtividade
 
 - **Data:** 2026-12-16
-- **Status:** proposta, aguardando confirmação do autor
+- **Status:** decidido, confirmado pelo autor em 2026-12-17
+- **Leitura dos resultados:** um ano é tratado como queda generalizada quando
+  passa do critério nas duas versões (com todos os pares e sem os pares
+  marcados). Quando passa só na versão sem os pares marcados, é tratado como
+  caso frágil.
 - **Proposta:** um município está em queda num ano quando seu rendimento cai
   mais de 2 t/ha em relação ao ano anterior (limiar da decisão 014). A queda
   é generalizada quando atinge mais da metade dos municípios do recorte com
