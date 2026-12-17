@@ -1,0 +1,112 @@
+"""Estilo único dos gráficos do projeto e funções de acabamento.
+
+Uso nos notebooks:
+    fig, ax = graficos.novo_grafico()
+    ...desenho...
+    graficos.finalizar(fig, "Título que diz a conclusão")
+    graficos.salvar(fig, "01_nome_da_figura")
+"""
+
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter
+
+from src import config
+
+DIR_FIGURAS = config.RAIZ / "relatorios" / "figuras"
+
+# Paleta de referência validada para daltonismo: os três primeiros tons
+# categóricos são distinguíveis entre si em qualquer combinação. A cor segue a
+# entidade: a região é sempre azul; versões de sensibilidade usam laranja e
+# verde-água; o restante do estado, que é só contexto, fica em cinza.
+CORES = {
+    "regiao": "#257de0",
+    "versao_2": "#f47230",
+    "versao_3": "#00b894",
+    "contexto": "#9c9c9c",
+    "aumento": "#257de0",
+    "queda": "#ec4647",
+    "texto": "#191919",
+    "texto_secundario": "#666666",
+    "grade": "#e7e7e7",
+    "eixo": "#c2c2c2",
+    "fundo_neutro": "#efefef",
+}
+
+# Rampa sequencial de um só tom (azul, claro para escuro), para mapas.
+RAMPA_AZUL = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+FONTE_PAM = "Fonte: IBGE/PAM, tabela 1612. Elaboração própria."
+TAMANHO = (8.0, 4.6)
+
+
+def aplicar_estilo() -> None:
+    mpl.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": ["Segoe UI", "Arial", "DejaVu Sans"],
+            "font.size": 10,
+            "text.color": CORES["texto"],
+            "axes.labelcolor": CORES["texto_secundario"],
+            "axes.titlesize": 10,
+            "axes.titlelocation": "left",
+            "axes.titlecolor": CORES["texto_secundario"],
+            "axes.edgecolor": CORES["eixo"],
+            "axes.linewidth": 0.8,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.grid": True,
+            "axes.grid.axis": "y",
+            "axes.axisbelow": True,
+            "axes.prop_cycle": mpl.cycler(
+                color=[CORES["regiao"], CORES["versao_2"], CORES["versao_3"]]
+            ),
+            "grid.color": CORES["grade"],
+            "grid.linewidth": 0.6,
+            "xtick.color": CORES["texto_secundario"],
+            "ytick.color": CORES["texto_secundario"],
+            "xtick.major.size": 0,
+            "ytick.major.size": 0,
+            "lines.linewidth": 2,
+            "legend.frameon": False,
+            "legend.fontsize": 9,
+            "figure.figsize": TAMANHO,
+            "figure.dpi": 100,
+            "figure.facecolor": "white",
+            "savefig.dpi": 200,
+            "savefig.facecolor": "white",
+        }
+    )
+
+
+def novo_grafico(nrows: int = 1, ncols: int = 1, **kwargs) -> tuple[Figure, Axes]:
+    aplicar_estilo()
+    return plt.subplots(nrows, ncols, layout="constrained", **kwargs)
+
+
+def formatar_numero(valor: float, casas: int = 0) -> str:
+    """Formata no padrão brasileiro: 1.234,5."""
+    texto = f"{valor:,.{casas}f}"
+    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def eixo_brasileiro(ax: Axes, eixo: str = "y", casas: int = 0) -> None:
+    formatador = FuncFormatter(lambda valor, _: formatar_numero(valor, casas))
+    (ax.yaxis if eixo == "y" else ax.xaxis).set_major_formatter(formatador)
+
+
+def finalizar(fig: Figure, titulo: str, fonte: str = FONTE_PAM) -> None:
+    """Título com a conclusão no topo e a fonte no rodapé, alinhados à esquerda."""
+    fig.suptitle(titulo, x=0.01, ha="left", fontsize=13, fontweight="bold")
+    fig.supxlabel(fonte, x=0.01, ha="left", fontsize=8, color=CORES["texto_secundario"])
+
+
+def salvar(fig: Figure, nome: str) -> Path:
+    DIR_FIGURAS.mkdir(parents=True, exist_ok=True)
+    caminho = DIR_FIGURAS / f"{nome}.png"
+    fig.savefig(caminho, bbox_inches="tight", pad_inches=0.15)
+    return caminho
