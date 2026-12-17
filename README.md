@@ -40,6 +40,14 @@ arquivo tratado, descritas em [docs/dicionario_dados.md](docs/dicionario_dados.m
 - **Zeros no meio da série** (`zero_intermitente`): 23 município-anos têm área
   colhida zero entre anos com área positiva. Foram mantidos como zero, como o
   IBGE informa.
+- **Valores redondos**: em 2025, 85 dos 98 municípios do recorte com área
+  colhida têm rendimento inteiro em t/ha e 70 têm área múltipla de 100 ha (em
+  2001, 56 e 34 de 62). O padrão sugere valores estimados, e não medidos, e
+  limita a precisão das comparações de rendimento: diferenças abaixo de
+  2 t/ha não são tratadas como relevantes (decisão 014). O ano de 2005 foge
+  do padrão: só 1 dos 73 municípios com área tem rendimento inteiro e 3 têm
+  área múltipla de 100 ha. Fica registrado como observação, sem causa
+  atribuída.
 - **Variações grandes concentradas entre 2006 e 2009**: das 295 variações de
   área colhida acima de 50% entre anos consecutivos, 139 têm como ano final
   2006, 2007, 2008 ou 2009. No mesmo período estão 4 dos 7 alertas de

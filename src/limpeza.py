@@ -240,6 +240,20 @@ def marcacoes_por_ano(tabela: pd.DataFrame) -> pd.DataFrame:
     return marcacoes[marcacoes.sum(axis=1) > 0]
 
 
+def contar_valores_redondos(tabela: pd.DataFrame) -> pd.DataFrame:
+    """Conta, por ano, rendimentos inteiros em t/ha e áreas múltiplas de 100 ha.
+
+    Números redondos em excesso sugerem valores estimados, não medidos
+    (limitação registrada no README).
+    """
+    com_area = tabela[tabela["area_colhida_ha"] > 0]
+    return com_area.groupby("ano").agg(
+        municipios_com_area=("area_colhida_ha", "size"),
+        rendimento_inteiro=("rendimento_t_ha", lambda r: (r == r.round()).sum()),
+        area_multipla_de_100=("area_colhida_ha", lambda a: (a % 100 == 0).sum()),
+    )
+
+
 def contar_marcacoes(tabela: pd.DataFrame) -> pd.DataFrame:
     marcacoes = colunas_de_marcacao(tabela)
     return pd.DataFrame(
@@ -415,6 +429,10 @@ def executar() -> pd.DataFrame:
     log.info(
         "Marcações no recorte, por ano:\n%s",
         marcacoes_por_ano(tabela[tabela["noroeste"]]).to_string(),
+    )
+    log.info(
+        "Valores redondos no recorte, por ano:\n%s",
+        contar_valores_redondos(tabela[tabela["noroeste"]]).to_string(),
     )
     executar_verificacoes(tabela, pam, preparar_municipios(localidades))
     return tabela
