@@ -486,3 +486,26 @@ mesma lista de símbolos).
     instalável, mas a API de Malhas é a fonte oficial e evita a dependência.
 - **Alternativas:** publicar com 3.15. Descartada por não haver confirmação
   de que a plataforma a oferece; 3.12 é o padrão documentado.
+
+## 020. Fonte Source Sans 3 incluída no projeto
+
+- **Data:** 2026-12-18
+- **Status:** decidido
+- **Decisão:** as figuras usam a Source Sans 3, cujos arquivos TTF (Regular
+  e Bold) ficam em `src/fontes/` e são registrados no matplotlib por
+  `src/graficos.py`. O dashboard usa a fonte padrão do Streamlit, que é a
+  mesma família.
+- **Contexto:** as figuras pediam Segoe UI, que só existe no Windows. No
+  Linux do Streamlit Community Cloud o matplotlib cairia na DejaVu Sans, e
+  figuras e interface teriam fontes diferentes; os PNGs também mudariam
+  conforme a máquina que roda os notebooks.
+- **Licença:** SIL Open Font License 1.1, que permite redistribuir os
+  arquivos; o texto da licença está em `src/fontes/LICENCA_OFL.md`. Fonte
+  dos arquivos: repositório adobe-fonts/source-sans no GitHub, ramo
+  `release`.
+- **Efeitos:** todas as figuras de `relatorios/figuras/` foram regeneradas
+  com a nova fonte. Nenhum número mudou.
+- **Alternativas:** apontar o tema do Streamlit para "Segoe UI, Arial".
+  Descartada: a interface seguiria as fontes de quem abre a página, e as
+  figuras, as do servidor, então as duas não coincidiriam no Cloud.
+

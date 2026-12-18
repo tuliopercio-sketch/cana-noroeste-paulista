@@ -13,6 +13,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, MaxNLocator
@@ -20,6 +21,14 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 from src import config
 
 DIR_FIGURAS = config.RAIZ / "relatorios" / "figuras"
+
+# Source Sans 3 é a fonte padrão do Streamlit. Os arquivos vão junto com o
+# código para que figuras e dashboard usem a mesma fonte em qualquer sistema;
+# sem eles, o Linux do Streamlit Cloud cairia na DejaVu Sans (decisão 020).
+DIR_FONTES = Path(__file__).parent / "fontes"
+FONTE = "Source Sans 3"
+for _arquivo in sorted(DIR_FONTES.glob("*.ttf")):
+    font_manager.fontManager.addfont(_arquivo)
 
 # Paleta de referência validada para daltonismo: os três primeiros tons
 # categóricos são distinguíveis entre si em qualquer combinação. A cor segue a
@@ -53,7 +62,7 @@ def aplicar_estilo() -> None:
     mpl.rcParams.update(
         {
             "font.family": "sans-serif",
-            "font.sans-serif": ["Segoe UI", "Arial", "DejaVu Sans"],
+            "font.sans-serif": [FONTE, "DejaVu Sans"],
             "font.size": 10,
             "text.color": CORES["texto"],
             "axes.labelcolor": CORES["texto_secundario"],
