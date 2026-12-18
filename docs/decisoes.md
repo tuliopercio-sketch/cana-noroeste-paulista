@@ -509,3 +509,29 @@ mesma lista de símbolos).
   Descartada: a interface seguiria as fontes de quem abre a página, e as
   figuras, as do servidor, então as duas não coincidiriam no Cloud.
 
+## 021. Dashboard mostra todos os dados por padrão; versões vão para ajustes
+
+- **Data:** 2026-12-18
+- **Status:** decidido
+- **Decisão:** cada gráfico do dashboard mostra por padrão uma versão só,
+  com todos os dados. As versões sem os casos marcados (decisões 008, 009 e
+  016) ficam num expansor "Ajustes metodológicos" no fim de cada aba, com
+  rótulos que dizem quantos valores saem ("Excluindo 7 valores de
+  rendimento implausíveis"). As legendas das figuras usam os mesmos nomes
+  simples ("Todos os dados", "Sem rendimentos implausíveis", "Sem valores
+  repetidos"), também nos notebooks.
+- **Contexto:** com as versões lado a lado na tela principal, o leitor via
+  primeiro a análise de sensibilidade, e não o resultado; e os rótulos
+  usavam termos internos ("município-anos", nomes de colunas).
+- **O que não muda:** nenhum cálculo. As conclusões dos títulos continuam
+  conferidas em todas as versões, qualquer que seja a exibida: a queda
+  generalizada só é afirmada quando passa da metade nas duas versões
+  (decisão 016), e o título só afirma os anos se o gráfico exibido mostrar
+  os mesmos anos acima da linha. As contagens dos rótulos vêm de
+  `sql/01_evolucao_regional.sql`, `sql/05_quedas_produtividade.sql`,
+  `sql/06_series_municipais.sql` e `sql/07_casos_marcados.sql`, esta
+  criada só para isso.
+- **Alternativas:** manter a comparação das versões como padrão. Descartada
+  porque a tela principal deve mostrar o resultado; a comparação continua
+  disponível, na opção "Comparar" de cada ajuste. Os notebooks e o README
+  seguem mostrando as versões lado a lado.

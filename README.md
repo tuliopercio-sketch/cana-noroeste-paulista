@@ -201,11 +201,14 @@ baixá-la de novo, use `python -m src.malha --atualizar`.
 
 ### Dashboard
 
-O dashboard (`app/app.py`, em Streamlit) tem uma seção por pergunta, com as
-mesmas figuras e títulos dos notebooks, um filtro de intervalo de anos, a
-escolha da versão com ou sem os casos marcados e a comparação de um município
-com a região. Para rodar localmente, a partir da raiz e com o ambiente
-ativado:
+O dashboard (`app/app.py`, em Streamlit) abre com os números do último ano
+do intervalo escolhido e tem uma aba por pergunta, mais uma sobre os dados.
+Cada aba começa pela pergunta e pela resposta, calculada a cada execução, e
+usa as mesmas figuras dos notebooks. Os filtros de intervalo de anos e de
+município ficam no topo. Por padrão os gráficos mostram todos os dados; as
+versões sem os casos marcados ficam em "Ajustes metodológicos" (decisão
+021), e "Ver tabela" mostra os números de cada gráfico, com download em CSV.
+Para rodar localmente, a partir da raiz e com o ambiente ativado:
 
 ```
 streamlit run app/app.py
@@ -225,8 +228,8 @@ sem as dependências de desenvolvimento.
 ```
 dados/brutos/      respostas das APIs, como vieram
 dados/tratados/    dados limpos (CSV; o banco SQLite é gerado a partir dele)
-src/               código do pipeline e das figuras
-sql/               consultas, uma por pergunta, e as séries municipais do dashboard
+src/               código do pipeline e das figuras; src/fontes/ tem a fonte das figuras
+sql/               consultas, uma por pergunta, e as auxiliares do dashboard
 notebooks/         inspeção dos brutos (00) e análise, um por pergunta (01 a 04)
 relatorios/figuras gráficos exportados pelos notebooks
 app/               dashboard em Streamlit

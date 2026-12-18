@@ -20,16 +20,22 @@ from src.graficos import CORES, formatar_numero as fmt
 LIMIAR_T_HA = config.LIMIAR_RENDIMENTO_T_HA
 LIMIAR_PCT = config.LIMIAR_QUEDA_PCT
 
+# Nomes das versões nas legendas, em linguagem simples: as figuras também
+# aparecem no dashboard. "Rendimento implausível" é o alerta da decisão 008;
+# "valor repetido", a marcação da decisão 009.
 NOMES_RENDIMENTO = {
-    "todos": "Todos os município-anos",
-    "sem_alerta": "Sem os casos com alerta de rendimento",
+    "todos": "Todos os dados",
+    "sem_alerta": "Sem rendimentos implausíveis",
 }
 NOMES_COMPARACAO = {
-    "todos": "Todos os município-anos",
-    "sem_alerta": "Sem alerta de rendimento",
+    "todos": "Todos os dados",
+    "sem_alerta": "Sem rendimentos implausíveis",
     "sem_repeticao": "Sem valores repetidos",
 }
-NOMES_QUEDAS = {"todos": "Todos os pares de anos", "sem_marcacoes": "Sem pares marcados"}
+NOMES_QUEDAS = {
+    "todos": "Todos os dados",
+    "sem_marcacoes": "Sem valores implausíveis ou repetidos",
+}
 
 CORES_VERSOES = {
     "todos": CORES["regiao"],
@@ -82,8 +88,9 @@ def titulo_area_producao(evolucao: pd.DataFrame) -> str:
             "ocorreu entre 2005 e 2010")
 
 
-def area_e_producao(evolucao: pd.DataFrame, titulo: str) -> Figure:
-    fig, (ax_area, ax_producao) = graficos.novo_grafico(1, 2, sharex=True)
+def area_e_producao(evolucao: pd.DataFrame, titulo: str,
+                    figsize: tuple[float, float] = graficos.TAMANHO) -> Figure:
+    fig, (ax_area, ax_producao) = graficos.novo_grafico(1, 2, sharex=True, figsize=figsize)
     ax_area.plot(evolucao.index, evolucao["area_colhida_ha"] / 1e3, color=CORES["regiao"])
     ax_area.set_title("Área colhida (mil ha)")
     ax_producao.plot(evolucao.index, evolucao["producao_t"] / 1e6, color=CORES["regiao"])
@@ -109,10 +116,11 @@ def titulo_rendimento(evolucao: pd.DataFrame) -> str:
 
 
 def rendimento_regiao(
-    rendimentos: pd.DataFrame, titulo: str, versoes: Sequence[str] = ("todos", "sem_alerta")
+    rendimentos: pd.DataFrame, titulo: str, versoes: Sequence[str] = ("todos", "sem_alerta"),
+    figsize: tuple[float, float] = graficos.TAMANHO,
 ) -> Figure:
     """rendimentos: saída de rendimento_por_versao, possivelmente recortada por ano."""
-    fig, ax = graficos.novo_grafico()
+    fig, ax = graficos.novo_grafico(figsize=figsize)
     # Com as duas versões, a sem alertas fica por baixo e mais larga: só
     # aparece onde difere da outra.
     for versao in sorted(versoes, key=lambda v: v == "todos"):
@@ -132,7 +140,8 @@ def rendimento_regiao(
     ax.set_ylim(60, 95)
     graficos.eixo_brasileiro(ax)
     graficos.eixo_x_anos(ax)
-    ax.legend(loc="lower left", reverse=True)
+    if len(versoes) > 1:
+        ax.legend(loc="lower left", reverse=True)
     graficos.finalizar(fig, titulo)
     return fig
 
@@ -164,8 +173,9 @@ def titulo_mapa(regiao: pd.DataFrame) -> str:
             "metade da área colhida da região em 2023–2025")
 
 
-def mapa_area_colhida(regiao: gpd.GeoDataFrame, entorno: gpd.GeoDataFrame, titulo: str) -> Figure:
-    fig, ax = graficos.novo_grafico(figsize=(8, 6.6))
+def mapa_area_colhida(regiao: gpd.GeoDataFrame, entorno: gpd.GeoDataFrame, titulo: str,
+                      figsize: tuple[float, float] = (8, 6.6)) -> Figure:
+    fig, ax = graficos.novo_grafico(figsize=figsize)
     entorno.plot(ax=ax, color="#f6f6f6", edgecolor="white", linewidth=0.4)
     regiao.plot(ax=ax, color=regiao["cor"], edgecolor="white", linewidth=0.4)
     xmin, ymin, xmax, ymax = regiao.total_bounds
@@ -190,10 +200,11 @@ def titulo_maiores_produtores(produtores: pd.DataFrame) -> str:
     return f"Produção distribuída: em {ano}, nenhum município passa de 5% da região"
 
 
-def maiores_produtores(produtores: pd.DataFrame, titulo: str) -> Figure:
+def maiores_produtores(produtores: pd.DataFrame, titulo: str,
+                       figsize: tuple[float, float] = graficos.TAMANHO) -> Figure:
     ano = int(produtores["ano"].iloc[0])
     rotulos = produtores["municipio"] + produtores["repete_ano_anterior"].map({1: " *", 0: ""})
-    fig, ax = graficos.novo_grafico()
+    fig, ax = graficos.novo_grafico(figsize=figsize)
     ax.barh(rotulos[::-1], produtores["producao_t"][::-1] / 1e6, color=CORES["regiao"], height=0.6)
     for posicao, (producao, parcela) in enumerate(
         zip(produtores["producao_t"][::-1], produtores["participacao_pct"][::-1])
@@ -206,7 +217,7 @@ def maiores_produtores(produtores: pd.DataFrame, titulo: str) -> Figure:
     graficos.eixo_brasileiro(ax, "x", 1)
     graficos.finalizar(
         fig, titulo,
-        fonte="* Área e produção iguais às do ano anterior (repete_ano_anterior).\n"
+        fonte="* Área e produção iguais às do ano anterior.\n"
               + graficos.FONTE_PAM,
     )
     return fig
@@ -273,8 +284,13 @@ def regiao_vs_estado(rendimentos: pd.DataFrame, titulo: str) -> Figure:
 
 def titulo_robustez(diferencas: pd.DataFrame) -> str:
     contagem = (diferencas > LIMIAR_T_HA).sum()
-    return (f"A diferença passa de {LIMIAR_T_HA} t/ha em {contagem.min()} a {contagem.max()} "
-            f"dos {len(diferencas)} anos, conforme a versão")
+    if contagem.min() == contagem.max():
+        quantos = f"{contagem.min()}"
+    else:
+        quantos = f"{contagem.min()} a {contagem.max()}"
+    sufixo = ", conforme a versão" if len(diferencas.columns) > 1 else ""
+    return (f"A diferença passa de {LIMIAR_T_HA} t/ha em {quantos} "
+            f"dos {len(diferencas)} anos{sufixo}")
 
 
 def robustez_diferenca(diferencas: pd.DataFrame, titulo: str) -> Figure:
@@ -313,10 +329,11 @@ def titulo_quedas(proporcao: pd.DataFrame) -> str:
     return f"Queda de rendimento atingiu mais da metade dos municípios em {listar(anos)}"
 
 
-def quedas_produtividade(proporcao: pd.DataFrame, variacao: pd.DataFrame, titulo: str) -> Figure:
+def quedas_produtividade(proporcao: pd.DataFrame, variacao: pd.DataFrame, titulo: str,
+                         figsize: tuple[float, float] = (8, 6.6)) -> Figure:
     """proporcao e variacao: uma coluna por versão da consulta 05."""
     fig, (ax_proporcao, ax_variacao) = graficos.novo_grafico(
-        2, 1, sharex=True, figsize=(8, 6.6), height_ratios=[3, 2]
+        2, 1, sharex=True, figsize=figsize, height_ratios=[3, 2]
     )
     for versao in proporcao.columns:
         ax_proporcao.plot(proporcao.index, proporcao[versao], color=CORES_VERSOES[versao],
@@ -328,7 +345,8 @@ def quedas_produtividade(proporcao: pd.DataFrame, variacao: pd.DataFrame, titulo
     ax_proporcao.set_ylim(0, 100)
     ax_proporcao.set_ylabel("% dos municípios")
     ax_proporcao.set_title("Municípios com queda de rendimento de mais de 2 t/ha sobre o ano anterior")
-    ax_proporcao.legend(loc="upper left", ncols=2)
+    if len(proporcao.columns) > 1:
+        ax_proporcao.legend(loc="upper left", ncols=2)
 
     largura = 0.76 / len(variacao.columns)
     inicio = -largura * (len(variacao.columns) - 1) / 2
@@ -347,10 +365,11 @@ def quedas_produtividade(proporcao: pd.DataFrame, variacao: pd.DataFrame, titulo
 
 # Dashboard: um município comparado com a região -----------------------------
 
-def municipio_vs_regiao(serie: pd.DataFrame, rendimento_regiao: pd.Series, titulo: str) -> Figure:
+def municipio_vs_regiao(serie: pd.DataFrame, rendimento_regiao: pd.Series, titulo: str,
+                        figsize: tuple[float, float] = (8, 6.6)) -> Figure:
     """serie: consulta 06 filtrada para um município, indexada por ano."""
-    fig, (ax_area, ax_producao, ax_rendimento) = graficos.novo_grafico(1, 3, sharex=True,
-                                                                       figsize=(10, 4.2))
+    fig, (ax_area, ax_producao, ax_rendimento) = graficos.novo_grafico(3, 1, sharex=True,
+                                                                       figsize=figsize)
     ax_area.plot(serie.index, serie["area_colhida_ha"] / 1e3, color=CORES["regiao"])
     ax_area.set_title("Área colhida (mil ha)")
     ax_producao.plot(serie.index, serie["producao_t"] / 1e6, color=CORES["regiao"])
@@ -360,12 +379,15 @@ def municipio_vs_regiao(serie: pd.DataFrame, rendimento_regiao: pd.Series, titul
     ax_rendimento.plot(serie.index, serie["rendimento_t_ha"], color=CORES["regiao"],
                        label="Município")
     ax_rendimento.set_title("Rendimento (t/ha)")
-    ax_rendimento.legend(loc="best", reverse=True)
+    # Legenda na linha do título, à direita: dentro do gráfico, cobria as
+    # linhas em alguns municípios.
+    ax_rendimento.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, reverse=True,
+                         borderaxespad=0.2)
+    for ax in (ax_area, ax_producao):
+        graficos.eixo_y_desde_zero(ax)
     graficos.eixo_brasileiro(ax_area)
     graficos.eixo_brasileiro(ax_producao, casas=1)
     graficos.eixo_brasileiro(ax_rendimento)
     graficos.eixo_x_anos(ax_rendimento)
-    for ax in (ax_area, ax_producao):
-        graficos.eixo_y_desde_zero(ax)
     graficos.finalizar(fig, titulo)
     return fig
