@@ -64,3 +64,8 @@ RECORTE_COLUNA = "regiao_intermediaria"
 RECORTE_NOME = "São José do Rio Preto"
 
 TIMEOUT_SEGUNDOS = 120
+
+# Regras de leitura dos resultados (decisões 014 e 016). As consultas de sql/
+# repetem o limiar de 2 t/ha no próprio SQL.
+LIMIAR_RENDIMENTO_T_HA = 2
+LIMIAR_QUEDA_PCT = 50
