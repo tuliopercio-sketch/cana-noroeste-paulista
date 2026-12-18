@@ -453,3 +453,36 @@ mesma lista de símbolos).
   saídas dos outros notebooks não mudaram.
 - **Alternativas:** manter o arredondamento a 1 casa nas consultas, como
   estava (decisão 014). Descartada pelo motivo acima.
+
+---
+
+## 019. Python 3.12 para o deploy no Streamlit Community Cloud
+
+- **Data:** 2026-12-17
+- **Status:** decidido; deploy a cargo do autor
+- **Decisão:** o dashboard é publicado com Python 3.12, escolhido em
+  "Advanced settings" no diálogo de deploy. O `requirements.txt` fixa as
+  mesmas versões para 3.12 e 3.15; as duas foram testadas.
+- **Contexto:** a documentação do Community Cloud (docs.streamlit.io,
+  consultada em 2026-12-17) diz que a plataforma aceita as versões do Python
+  que ainda recebem correções de segurança, com 3.12 como padrão, e que a
+  versão é escolhida só naquele diálogo; não menciona `runtime.txt` nem
+  `.python-version`. Por isso o projeto não tem arquivo de runtime: ele não
+  teria efeito. A documentação não confirma que a 3.15, lançada há pouco,
+  aparece na lista.
+- **Verificação com Python 3.12.10 (Windows):** instalação do
+  `requirements.txt`, 36 testes, os quatro notebooks com saídas de texto e
+  figuras idênticas às da 3.15, e o servidor do Streamlit respondendo. Para
+  o Linux da plataforma (Debian 11, glibc 2.31), o pip resolveu todos os
+  pacotes fixados em wheels para Python 3.12 e glibc 2.31, sem compilação.
+  O app não foi executado em Linux.
+- **Efeitos:**
+  - O contourpy 1.4.0, dependência do matplotlib, exige Python 3.12 ou
+    superior; com as versões fixadas, o projeto deixa de instalar em 3.11.
+  - O Streamlit depende do pyarrow, que volta ao ambiente. Com ele, o
+    pandas 3 guarda texto em pyarrow; os testes e as saídas dos notebooks
+    não mudaram.
+  - A decisão 017 continua valendo: com 3.12 o geobr voltaria a ser
+    instalável, mas a API de Malhas é a fonte oficial e evita a dependência.
+- **Alternativas:** publicar com 3.15. Descartada por não haver confirmação
+  de que a plataforma a oferece; 3.12 é o padrão documentado.
