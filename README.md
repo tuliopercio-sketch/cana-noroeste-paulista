@@ -139,9 +139,16 @@ Windows (decisão 019). A partir da raiz do projeto:
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # Linux/macOS
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m src.pipeline          # coleta, limpeza e banco
 ```
+
+As dependências estão em dois arquivos, com versões fixadas:
+`requirements.txt` tem só o necessário para o pipeline e o dashboard;
+`requirements-dev.txt` inclui esse arquivo e acrescenta o Jupyter, o executor
+de notebooks (nbclient) e o pytest. Para rodar só o pipeline e o dashboard,
+basta `pip install -r requirements.txt`; os notebooks e os testes precisam do
+`requirements-dev.txt`.
 
 A coleta grava em `dados/brutos/` as respostas das APIs, em JSON e em CSV.
 Esses arquivos já estão versionados, então a análise pode ser reproduzida mesmo
@@ -210,7 +217,8 @@ sustentam a conclusão de um título, o gráfico recebe um título descritivo.
 
 Para publicar no Streamlit Community Cloud: arquivo principal `app/app.py`,
 Python 3.12 em "Advanced settings" (a plataforma não lê arquivo de versão do
-Python; decisão 019). As dependências vêm do `requirements.txt` da raiz.
+Python; decisão 019). A plataforma instala só o `requirements.txt` da raiz,
+sem as dependências de desenvolvimento.
 
 ## Estrutura
 

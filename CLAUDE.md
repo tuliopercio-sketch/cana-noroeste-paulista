@@ -54,7 +54,8 @@ uma para revisão do autor.
 
 ## Padrões de código
 
-- Python 3.12+, pandas, requests. Dependências fixadas em `requirements.txt`.
+- Python 3.12+, pandas, requests. Dependências fixadas em `requirements.txt`
+  (pipeline e dashboard) e `requirements-dev.txt` (notebooks e testes).
 - Nomes de variáveis, colunas e funções em português, snake_case, sem acento.
 - Colunas tratadas com unidade no nome: `area_colhida_ha`, `producao_t`,
   `rendimento_t_ha`, `valor_mil_reais`.
