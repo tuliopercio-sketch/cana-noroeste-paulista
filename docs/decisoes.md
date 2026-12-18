@@ -352,9 +352,10 @@ mesma lista de símbolos).
 - **Data:** 2026-12-16
 - **Status:** decidido pelo autor
 - **Decisão:** diferenças de rendimento abaixo de 2 t/ha não são tratadas
-  como relevantes, e o rendimento é exibido com no máximo 1 casa decimal nas
-  consultas de `sql/`, nos gráficos e nos textos. Os valores do CSV e do
-  banco não são arredondados.
+  como relevantes, e o rendimento é exibido com no máximo 1 casa decimal nos
+  gráficos, tabelas e textos. Os valores do CSV e do banco não são
+  arredondados. Desde a decisão 018, as consultas de `sql/` também não
+  arredondam.
 - **Motivo:** a maior parte dos rendimentos municipais vem em números
   inteiros de t/ha e boa parte das áreas em múltiplos de 100 ha (ver
   "Limitações dos dados" no README), o que sugere valores estimados. Com essa
@@ -430,3 +431,25 @@ mesma lista de símbolos).
   requisição direta à fonte oficial.
 - **Verificação:** a malha tem 645 municípios, e todos os 100 do recorte têm
   geometria.
+
+---
+
+## 018. Nada é arredondado na camada de cálculo
+
+- **Data:** 2026-12-17
+- **Status:** decidido pelo autor
+- **Decisão:** CSV tratado, banco e consultas de `sql/` guardam e devolvem os
+  valores sem arredondamento. O arredondamento acontece só na exibição
+  (`graficos.formatar_numero` e `graficos.formatar_tabela`), e comparações
+  com limiares, contagens e verificações de títulos usam os valores exatos.
+  Um teste (`tests/test_banco.py`) falha se alguma consulta usar `ROUND`.
+- **Motivo:** arredondar antes de comparar muda resultados perto do limiar.
+  A verificação do título da figura 03 conferia uma diferença já arredondada
+  para 3,0 t/ha, que poderia vir de 2,96; o valor exato é 3,01.
+- **Efeito:** retirados os `ROUND` das cinco consultas. Um resultado mudou: na
+  versão sem valores repetidos da pergunta 3, a diferença de 2015 é de
+  2,004 t/ha; arredondada, dava 2,0 e não passava do limiar de 2 t/ha. A
+  contagem de anos acima do limiar nessa versão passou de 14 para 15. As
+  saídas dos outros notebooks não mudaram.
+- **Alternativas:** manter o arredondamento a 1 casa nas consultas, como
+  estava (decisão 014). Descartada pelo motivo acima.

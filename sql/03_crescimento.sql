@@ -15,6 +15,8 @@
 -- cada marcação (decisões 008, 009 e 010). O alerta_rendimento trata do
 -- rendimento e não muda a área, por isso aparece como coluna em vez de uma
 -- segunda versão da consulta.
+--
+-- Valores sem arredondamento; a exibição arredonda (decisão 018).
 WITH extremos AS (
     SELECT MIN(ano) AS primeiro, MAX(ano) AS ultimo FROM producao
 ),
@@ -35,11 +37,11 @@ janelas AS (
 SELECT
     j.cod_municipio,
     m.nome                                      AS municipio,
-    ROUND(j.media_inicial)                      AS area_media_2001_2003_ha,
-    ROUND(j.media_final)                        AS area_media_2023_2025_ha,
-    ROUND(j.media_final - j.media_inicial)      AS variacao_ha,
+    j.media_inicial                             AS area_media_2001_2003_ha,
+    j.media_final                               AS area_media_2023_2025_ha,
+    j.media_final - j.media_inicial             AS variacao_ha,
     CASE WHEN j.media_inicial >= 1000
-         THEN ROUND(100.0 * (j.media_final / j.media_inicial - 1), 1)
+         THEN 100.0 * (j.media_final / j.media_inicial - 1)
     END                                         AS variacao_pct,
     j.anos_com_alerta,
     j.anos_com_repeticao,

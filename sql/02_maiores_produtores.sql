@@ -7,6 +7,7 @@
 -- de um município não muda ao excluí-lo; a exclusão só o tiraria da lista.
 -- Por isso a consulta mostra as marcações como colunas em vez de ter duas
 -- versões. A versão sem alertas é esta lista sem as linhas marcadas.
+-- Valores sem arredondamento; a exibição arredonda (decisão 018).
 WITH regiao AS (
     SELECT m.nome, p.*
     FROM producao AS p
@@ -23,14 +24,11 @@ SELECT
     r.ano,
     r.producao_t,
     r.area_colhida_ha,
-    ROUND(r.rendimento_t_ha, 1)                             AS rendimento_t_ha,
-    ROUND(100.0 * r.producao_t / t.producao_t, 1)           AS participacao_pct,
-    ROUND(
-        100.0 * SUM(r.producao_t) OVER (
-            ORDER BY r.producao_t DESC ROWS UNBOUNDED PRECEDING
-        ) / t.producao_t,
-        1
-    )                                                       AS participacao_acumulada_pct,
+    r.rendimento_t_ha,
+    100.0 * r.producao_t / t.producao_t                     AS participacao_pct,
+    100.0 * SUM(r.producao_t) OVER (
+        ORDER BY r.producao_t DESC ROWS UNBOUNDED PRECEDING
+    ) / t.producao_t                                        AS participacao_acumulada_pct,
     r.alerta_rendimento,
     r.repete_ano_anterior
 FROM regiao AS r

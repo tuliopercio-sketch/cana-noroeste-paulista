@@ -3,7 +3,7 @@ from contextlib import closing
 
 import pytest
 
-from src import banco
+from src import banco, config
 
 
 @pytest.fixture(scope="module")
@@ -57,3 +57,9 @@ def test_chave_estrangeira_rejeita_municipio_inexistente(caminho_banco):
                 " VALUES ('9999999', 2001, 'numerico', 'numerico', 'numerico',"
                 " 'numerico', 0, 0, 0)"
             )
+
+
+@pytest.mark.parametrize("arquivo", sorted(config.DIR_SQL.glob("*.sql")), ids=lambda p: p.name)
+def test_consultas_nao_arredondam(arquivo):
+    # Decisão 018: o arredondamento fica na exibição, não no cálculo.
+    assert "ROUND(" not in arquivo.read_text(encoding="utf-8").upper()

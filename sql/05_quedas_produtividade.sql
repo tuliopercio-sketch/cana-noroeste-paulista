@@ -17,6 +17,8 @@
 --   sem_marcacoes  sem os pares com alerta_rendimento em algum dos dois anos
 --                  ou com repete_ano_anterior no ano corrente (um valor
 --                  repetido tem variação zero e dilui as quedas)
+--
+-- Valores sem arredondamento; a exibição arredonda (decisão 018).
 WITH regiao AS (
     SELECT p.*
     FROM producao AS p
@@ -52,12 +54,10 @@ SELECT
     ano,
     COUNT(*)                                             AS municipios_comparados,
     SUM(variacao_t_ha < -2)                              AS municipios_em_queda,
-    ROUND(100.0 * SUM(variacao_t_ha < -2) / COUNT(*), 1) AS em_queda_pct,
-    ROUND(
-        SUM(producao_t) / SUM(area_colhida_ha)
-        - SUM(producao_anterior_t) / SUM(area_anterior_ha),
-        1
-    )                                                    AS variacao_rendimento_regiao_t_ha
+    100.0 * SUM(variacao_t_ha < -2) / COUNT(*)           AS em_queda_pct,
+    SUM(producao_t) / SUM(area_colhida_ha)
+        - SUM(producao_anterior_t) / SUM(area_anterior_ha)
+                                                         AS variacao_rendimento_regiao_t_ha
 FROM versoes
 GROUP BY versao, ano
 ORDER BY versao, ano;
