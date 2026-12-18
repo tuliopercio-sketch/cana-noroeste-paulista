@@ -1,3 +1,20 @@
-# Tema claro fixo: as figuras do matplotlib têm fundo branco.
+# Sem o botão Deploy e sem o menu padrão: no modo minimal, a barra mostra só
+# o que for definido pelo próprio app ou pela plataforma de hospedagem.
+[client]
+toolbarMode = "minimal"
+
+# Tema claro fixo, com as cores de src/graficos.py: as figuras do matplotlib
+# têm fundo branco. A fonte padrão do Streamlit (Source Sans) é a mesma das
+# figuras, que a carregam de src/fontes/ (decisão 020).
 [theme]
 base = "light"
+font = "sans-serif"
+primaryColor = "#257de0"
+textColor = "#191919"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f6f6"
+borderColor = "#e7e7e7"
+linkColor = "#1b64be"
+showWidgetBorder = false
+# Título menor que o padrão, para caber numa linha ao lado dos filtros.
+headingFontSizes = ["2.25rem"]
