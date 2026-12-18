@@ -70,4 +70,4 @@ TIMEOUT_SEGUNDOS = 120
 LIMIAR_RENDIMENTO_T_HA = 2
 LIMIAR_QUEDA_PCT = 50
 
-URL_REPOSITORIO = "https://github.com/tulio-percio/cana-noroeste-paulista"
+URL_REPOSITORIO = "https://github.com/tuliopercio-sketch/cana-noroeste-paulista"
