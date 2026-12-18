@@ -85,14 +85,13 @@ def titulo_area_producao(evolucao: pd.DataFrame) -> str:
 def area_e_producao(evolucao: pd.DataFrame, titulo: str) -> Figure:
     fig, (ax_area, ax_producao) = graficos.novo_grafico(1, 2, sharex=True)
     ax_area.plot(evolucao.index, evolucao["area_colhida_ha"] / 1e3, color=CORES["regiao"])
-    ax_area.set_title("Área colhida")
-    ax_area.set_ylabel("mil ha")
+    ax_area.set_title("Área colhida (mil ha)")
     ax_producao.plot(evolucao.index, evolucao["producao_t"] / 1e6, color=CORES["regiao"])
-    ax_producao.set_title("Produção")
-    ax_producao.set_ylabel("milhões de t")
+    ax_producao.set_title("Produção (milhões de t)")
     for ax in (ax_area, ax_producao):
-        ax.set_ylim(bottom=0)
+        graficos.eixo_y_desde_zero(ax)
         graficos.eixo_brasileiro(ax)
+        graficos.eixo_x_anos(ax)
     graficos.finalizar(fig, titulo)
     return fig
 
@@ -132,6 +131,7 @@ def rendimento_regiao(
     ax.set_ylabel("t/ha")
     ax.set_ylim(60, 95)
     graficos.eixo_brasileiro(ax)
+    graficos.eixo_x_anos(ax)
     ax.legend(loc="lower left", reverse=True)
     graficos.finalizar(fig, titulo)
     return fig
@@ -265,6 +265,7 @@ def regiao_vs_estado(rendimentos: pd.DataFrame, titulo: str) -> Figure:
     ax.set_ylabel("t/ha")
     ax.set_ylim(60, 95)
     graficos.eixo_brasileiro(ax)
+    graficos.eixo_x_anos(ax)
     ax.legend(loc="lower left", reverse=True)
     graficos.finalizar(fig, titulo)
     return fig
@@ -290,7 +291,9 @@ def robustez_diferenca(diferencas: pd.DataFrame, titulo: str) -> Figure:
                 label=f"{NOMES_COMPARACAO[versao]}: {contagem[versao]} anos acima de {LIMIAR_T_HA} t/ha")
     ax.set_ylabel("Região menos restante do estado (t/ha)")
     ax.set_xlim(right=ultimo + 3.5)
-    ax.set_xticks([ano for ano in diferencas.index if ano % 5 == 0])
+    marcas = [ano for ano in diferencas.index if ano % 5 == 0]
+    # Num intervalo curto pode não haver dois anos múltiplos de 5.
+    ax.set_xticks(marcas if len(marcas) >= 2 else diferencas.index)
     graficos.eixo_brasileiro(ax)
     ax.legend(loc="upper left")
     graficos.finalizar(fig, titulo)
@@ -337,6 +340,7 @@ def quedas_produtividade(proporcao: pd.DataFrame, variacao: pd.DataFrame, titulo
     ax_variacao.set_title("Variação do rendimento dos municípios comparados sobre o ano anterior")
     for ax in (ax_proporcao, ax_variacao):
         graficos.eixo_brasileiro(ax)
+        graficos.eixo_x_anos(ax)
     graficos.finalizar(fig, titulo)
     return fig
 
@@ -360,7 +364,8 @@ def municipio_vs_regiao(serie: pd.DataFrame, rendimento_regiao: pd.Series, titul
     graficos.eixo_brasileiro(ax_area)
     graficos.eixo_brasileiro(ax_producao, casas=1)
     graficos.eixo_brasileiro(ax_rendimento)
+    graficos.eixo_x_anos(ax_rendimento)
     for ax in (ax_area, ax_producao):
-        ax.set_ylim(bottom=0)
+        graficos.eixo_y_desde_zero(ax)
     graficos.finalizar(fig, titulo)
     return fig

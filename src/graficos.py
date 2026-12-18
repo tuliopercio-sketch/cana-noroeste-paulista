@@ -11,10 +11,11 @@ from pathlib import Path
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from src import config
 
@@ -43,6 +44,7 @@ CORES = {
 # igualmente espaçados, para mapas de classes.
 RAMPA_AZUL = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 
+PASSOS_MARCAS = [1, 2, 5, 10]
 FONTE_PAM = "Fonte: IBGE/PAM, tabela 1612. Elaboração própria."
 TAMANHO = (8.0, 4.6)
 
@@ -74,6 +76,8 @@ def aplicar_estilo() -> None:
             "ytick.color": CORES["texto_secundario"],
             "xtick.major.size": 0,
             "ytick.major.size": 0,
+            # Afasta os anos do eixo x do "0" do eixo y, que dividem o canto.
+            "xtick.major.pad": 10,
             "lines.linewidth": 2,
             "legend.frameon": False,
             "legend.fontsize": 9,
@@ -105,6 +109,31 @@ def formatar_tabela(tabela: pd.DataFrame, casas: dict[str, int]) -> pd.DataFrame
             lambda valor: "" if pd.isna(valor) else formatar_numero(valor, n)
         )
     return exibida
+
+
+def eixo_y_desde_zero(ax: Axes) -> None:
+    """Eixo y de zero até a primeira marca igual ou acima do maior valor.
+
+    Com o limite automático, a última marca pode ficar abaixo do topo da
+    série (800 mil ha para uma série que chega a 956), e a linha parece sair
+    do gráfico. Aqui o topo do eixo é sempre uma marca com rótulo.
+    """
+    maximo = max(np.nanmax(linha.get_ydata(), initial=0) for linha in ax.get_lines())
+    if maximo <= 0:
+        # Série toda zero (um município sem cana no intervalo): eixo de 0 a 1.
+        maximo = 1
+    # Sem o passo 2,5, que com rótulos sem casas decimais vira "2", "5", "8".
+    localizador = MaxNLocator(nbins="auto", steps=PASSOS_MARCAS)
+    localizador.set_axis(ax.yaxis)
+    marcas = localizador.tick_values(0, maximo)
+    topo = min(marca for marca in marcas if marca >= maximo)
+    ax.set_ylim(0, topo)
+    ax.set_yticks([marca for marca in marcas if 0 <= marca <= topo])
+
+
+def eixo_x_anos(ax: Axes) -> None:
+    # Em intervalos curtos, o localizador automático põe marcas em meio ano.
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True, steps=PASSOS_MARCAS))
 
 
 def eixo_brasileiro(ax: Axes, eixo: str = "y", casas: int = 0) -> None:
