@@ -127,6 +127,15 @@ def coletar_localidades(destino: Path) -> list[RegistroColeta]:
     return [RegistroColeta("IBGE Localidades", url, nome_json, len(municipios))]
 
 
+def ler_data_coleta(destino: Path = config.DIR_BRUTOS) -> date:
+    """Data da última coleta, lida do LEIAME.md que escrever_leiame grava."""
+    prefixo = "Coleta realizada em "
+    for linha in (destino / "LEIAME.md").read_text(encoding="utf-8").splitlines():
+        if linha.startswith(prefixo):
+            return date.fromisoformat(linha.removeprefix(prefixo)[:10])
+    raise ValueError(f"Data da coleta não encontrada em {destino / 'LEIAME.md'}")
+
+
 def escrever_leiame(destino: Path, registros: list[RegistroColeta], dia: date) -> None:
     linhas = [
         "# Dados brutos",

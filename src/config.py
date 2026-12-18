@@ -69,3 +69,5 @@ TIMEOUT_SEGUNDOS = 120
 # repetem o limiar de 2 t/ha no próprio SQL.
 LIMIAR_RENDIMENTO_T_HA = 2
 LIMIAR_QUEDA_PCT = 50
+
+URL_REPOSITORIO = "https://github.com/tulio-percio/cana-noroeste-paulista"
